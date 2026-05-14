@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英単語サバイバルクイズ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    .animate-shake {
+      animation: shake 0.2s ease-in-out 2;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      80% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes explode {
+      0% { transform: scale(3); opacity: 1; filter: brightness(1); }
+      20% { filter: brightness(2); background: white; }
+      100% { transform: scale(5); opacity: 0; filter: brightness(3); }
+    }
+    .animate-explode {
+      animation: explode 0.4s ease-out forwards;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-white flex items-center justify-center p-4 font-sans">
+
+  <!-- アプリのコンテナ -->
+  <div id="app-container" class="w-full max-w-md bg-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[85vh] max-h-[800px] relative">
+    <!-- UIがここに動的に生成されます -->
+  </div>
+
+  <script>
+    // 500単語のデータ
+    const rawData = `1	18	create	を創り出す；を引き起こす	Technological change will (create) new ways of living.	技術の変化は新たな生活様式を(創り出す)。
+2	18	increase	増加する（⇔ decrease ➡ 223）；を増やす	Japan’s real GDP (increased) by 1.9 percent last year.	日本の実質GDPは昨年1.9パーセント(増加した)。
+3	18	improve	を向上させる；よくなる	Light exercise (improves) thinking ability.	軽い運動は思考力を(向上させる)。
+4	18	mean	を意味する；（…する）つもりである（to do）	Her silence (means) that she does not agree with you.	彼女の沈黙は彼女があなたに同意していないことを(意味する)。
+5	18	own	を所有している；（事実・罪など）を認める	A millionaire from China (owns) this hotel.	中国の富豪がこのホテルを(所有している)。
+6	18	include	を含む（⇔ exclude ➡ 1009）	Jane’s work (includes) typing letters and making appointments.	ジェーンの仕事は手紙をタイプしたり，アポを取ったりすることを(含む)。
+7	18	consider	を見なす；について考える	She (considers) herself to be lucky.	彼女は自分自身を幸運だと(見なしている)。
+8	20	allow	を許す；を与える；（～を）考慮に入れる（for）	The company (allows) its employees to take long winter vacations.	その会社は従業員が長い冬期休暇をとるのを(許している)。
+9	20	suggest	を提案する；を暗示する	The teacher (suggested) that he study physics in university.	先生は彼が大学で物理学を学ぶことを(提案した)。
+10	20	produce	を生産する；を取り出す	The manufacturer (produces) home electrical appliances.	その製造業者は家庭用電化製品を(生産している)。
+11	20	decide	を決める；に決着をつける	She has (decided) to memorize ten English words a day.	彼女は1日に10個の英単語を覚えることに(決めた)。
+12	20	offer	を提供する，申し出る	Uncle George (offered) me an opportunity to work for his company.	ジョージおじさんは彼の会社で働く機会を私に(提供した)。
+13	20	require	を要求する；を必要とする	The Road Traffic Law (requires) you to wear a seat belt.	道路交通法はあなたがシートベルトを着用することを(要求する)。
+14	20	share	を共有する；を分担する	I (share) my office space with other people.	私はほかの人々と事務所スペースを(共用している)。
+15	22	store	を保存する；を蓄える	You should (store) backups of data on the Internet regularly.	定期的にインターネット上にデータのバックアップを(保存する)べきだ。
+16	22	tend	傾向がある；を世話する	My town (tends) to get windy.	私の町は風がよく吹く(傾向がある)。
+17	22	concern	〔受身形で〕心配している；〔受身形で〕（～に）関係する（with）；に関連する	We are (concerned) about the negative effect of the new tax law.	私たちは新しい税法のマイナス効果を(心配している)。
+18	22	describe	について述べる，を説明する	She (described) her physical condition to her doctor.	彼女は医師に自分の体調を(説明した)。
+19	22	involve	を関与させる；を伴う	In Japan, more and more men are (involved) in raising children.	日本では，子育てに(かかわる)男性が増えている。
+20	22	reduce	を減らす；を（～に）変える（to）	Good eating habits can (reduce) the risk of heart disease.	よい食習慣は心疾患の危険を(軽減し)得る。
+21	22	design	を設計する；を計画する	Airbags are (designed) to protect average-sized adult males.	エアバッグは平均的な体格の成人男性を保護するように(設計さ)れている。
+22	22	force	に強いる；を強要する	The scandal (forced) the CEO to resign from his position.	そのスキャンダルはCEO（最高経営責任者）にその地位を辞することを(強いた)。
+23	24	limit	を制限［規制］する	“Tweets” were originally (limited) to 140 characters.	「ツイート」はもとは140文字までに(限ら)れていた。
+24	24	bear	に耐える（≒ endure ➡ 824）；を負う；を産む；を（心に）抱く	The man could not (bear) his stomachache.	その男性は胃の痛みに(耐える)ことができなかった。
+25	24	affect	に影響を及ぼす（≒ influence ➡ 49）；を感動させる	Your language can (affect) your way of thinking.	あなたの使う言語はあなたの考え方に(影響を及ぼす)可能性がある。
+26	24	deal	〔deal withで〕を処理する；〔deal inで〕を商う；を分配する	Our team (deals) with complaints from our customers.	我がチームは顧客からの苦情を(処理する)。
+27	24	avoid	を避ける	She somehow (avoided) getting involved in the quarrel.	彼女はどうにかその口論に巻き込まれるのを(避けた)。
+28	24	relate	を関連づける；（～に）関連する（to）	She believes that people’s blood types are (related) to their personalities.	彼女は人の血液型はその人の性格に(関連して)いると信じている。
+29	24	realize	に気づく；を実現する	She (realized) that she was put in a difficult position.	彼女は自分が難しい立場に置かれていることに(気づいた)。
+30	26	encourage	を奨励する；を励ます（⇔ discourage ➡ 706）	Many companies (encourage) their employees not to work overtime.	多くの会社は従業員に残業をしないように(奨励している)。
+31	26	compare	を比較する；を（～に）たとえる（to）	She (compared) the Japanese economy with the U.S. economy.	彼女は日本経済をアメリカ経済と(比較した)。
+32	26	measure	を測る；を（比較して）評価する	She (measures) her temperature every morning.	彼女は毎朝体温を(測る)。
+33	26	exist	存在する；生存する	Some linguists think that about 8,000 languages (exist) in the world.	言語学者の中には世界には約8,000の言語が(存在する)と考える人もいる。
+34	26	mark	に印をつける；を（記号で）示す；に汚れをつける	During the test, the student (marked) his answers with a pencil.	テスト中に，その生徒は鉛筆で自分の解答に(印をつけた)。
+35	26	challenge	に異議を唱える；（人）に挑む	He (challenged) the common belief that laughter is a unique human feature.	彼は，笑いが人間独自の特徴であるという常識に(異議を唱えた)。
+36	26	depend	頼る；～次第である	Children (depend) on their parents for many things.	子供は多くのことを親に(頼っている)。
+37	28	object	反対する；（…）と言って反対する（that節）	Her parents (objected) to her marriage.	彼女の両親は彼女の結婚に(反対した)。
+38	28	demand	を要求する	I (demanded) that she let me go with her.	私は彼女に自分を一緒に連れて行くように(要求した)。
+39	28	found	を設立する；（理論など）を（～に基づいて）築く（on）	A thinker in the Meiji Era (founded) this university.	明治時代のある思想家がこの大学を(設立した)。
+40	28	complete	を完成させる，仕上げる	She (completed) all the forms for her college application.	彼女は大学の入学願書の用紙すべてに(記入し終えた)。
+41	28	idea	考え，思いつき；理解；見解；概念	He came up with a good (idea) for the school party.	彼は学校のパーティーに合ういい(考え)を思いついた。
+42	28	accord	一致；合意，協定	The research results were in (accord) with the expectations of the team.	研究結果はチームの予想と(一致)していた。
+43	28	company	会社；〔集合的に〕仲間；（仲間と）一緒にいること；一座	He started to work for an insurance (company) three years ago.	彼は3年前に保険(会社)で働き始めた。
+44	28	interest	興味；利子；利害	She seems to have a great (interest) in classical music.	彼女はクラシック音楽に大いに(興味)があるようだ。
+45	30	research	（～についての）研究，調査（into / on / in）	The team did (research) on life on Mars.	そのチームは火星上の生命体についての(調査)を行った。
+46	30	cause	原因（⇔ effect ➡ 48）；理由；大義	Air pollution is a major (cause) of health problems.	大気汚染は健康問題の主要な(原因)である。
+47	30	reason	理由；（…する）根拠（to do）；理性；分別	He explained the (reason) for his absence from school today.	彼は今日学校を欠席した(理由)を説明した。
+48	30	effect	影響，効果；結果	Abnormal weather can have a negative (effect) on people’s lives.	異常気象は人々の生活に悪(影響)を与えかねない。
+49	30	influence	影響（力）	Exercising has an important (influence) on one’s health.	運動することは人の健康に重大な(影響)を与える。
+50	30	situation	状況；（人の置かれた）立場	The economic (situation) of the country is gently improving.	その国の経済(状況)は緩やかによくなってきている。
+51	30	environment	環境（≒ surroundings）	Recycling is an effective way to help the (environment).	リサイクルは自然(環境)を助ける効果的な方法である。
+52	30	skill	技能；熟練	She needs to improve her cooking (skills) to become a chef.	彼女は料理長になるために調理の(技能)を向上させる必要がある。
+53	32	matter	事柄；問題；〔～s〕事態；〔the ～〕困難；物質	She is good at handling difficult (matters).	彼女は難しい(事柄)に対処するのが得意である。
+54	32	view	（～についての）見解（on / about）；（～に対する）（特定の）見方（of）；眺め	She often expresses her (view) on welfare for the elderly.	彼女は高齢者のための福祉に関してよく自分の(見解)を述べる。
+55	32	value	価値；価格；評価；〔～s〕価値観	Many societies place a high (value) on education these days.	最近，多くの社会は教育に高い(価値)を置く。
+56	32	species	（生物の）種；種類	Biologists think there is a need to protect endangered (species).	生物学者は絶滅危惧(種)を保護する必要性があると思っている。
+57	32	thought	考え；思考	Bob gave some (thought) to applying for the big contest.	ボブはその大きなコンテストに応募することについて一(考)した。
+58	32	knowledge	知識；知っていること；認識	Most young adults these days have a good (knowledge) of computers.	最近の若者の大半はコンピューターに関する豊富な(知識)を持っている。
+59	32	memory	記憶（力）；（～の）思い出（of）	She has a good (memory) for people’s faces.	彼女は人の顔に関して(記憶力)がよい。
+60	34	practice	実践，実行；（社会の）慣習；練習	The manager decided to put his new ideas into (practice).	部長は自分の新しい考えを(実行)することに決めた。
+61	34	benefit	利益，恩恵；給付金	Both nations will enjoy the (benefits) of a new free-trade agreement.	両国とも新たな自由貿易協定の(利益)を享受することになる。
+62	34	theory	学説；理論；原理；推測	There are many different (theories) about how cancers occur.	癌がどのように生じるかに関する多くの異なる(学説)が存在する。
+63	34	issue	問題（点）；発行（物）；発表	The city council will discuss the (issue) of the new airport.	市議会は新空港の(問題)を議論する予定である。
+64	34	experiment	（～を対象とする）実験（on）	The scientist carried out various (experiments) on plants.	その科学者は植物についてさまざまな(実験)を行った。
+65	34	article	記事；条項；品物	Researchers often cite (articles) from this scientific journal.	研究者たちはしばしばこの科学雑誌から(記事)を引用する。
+66	34	focus	焦点；関心の的	Reducing poverty is the main (focus) of the book.	貧困を減らすことがその本の主な(焦点)である。
+67	34	subject	話題；科目；主題；被験者	The author’s novels often deal with the (subject) of space travel.	その著者の小説はしばしば宇宙旅行の(話題)を扱っている。
+68	34	project	計画；事業；研究計画	The mayor set up a (project) to clean up the city.	市長はその市を美化する(計画)を立てた。
+69	36	quality	質（⇔ quantity ➡ 471）；特質	The company is trying to improve the (quality) of its products.	その会社は自社製品の(質)を向上させようとしている。
+70	36	role	役割；（俳優などの）役	Laughter plays an important (role) in strengthening personal relationships.	笑いは人間関係を強化するうえで重要な(役割)を果たす。
+71	36	term	（専門）用語；〔～s〕条件；〔～s〕間柄；学期	“Hypertension” is a medical (term) for abnormally high blood pressure.	“hypertension（高血圧症）”は異常に高い血圧を表す医学(用語)である。
+72	36	statement	声明；主張；明細書	The politician made a short (statement) to the press.	その政治家は報道機関に対し短い(声明)を出した。
+73	36	material	材料，素材；資料；生地	The company makes its products with only natural (materials).	その会社は天然(素材)だけを使って製品を作っている。
+74	36	evidence	証拠	There is clear (evidence) that the man did not commit the crime.	その男性は罪を犯していなかったという明白な(証拠)がある。
+75	36	source	（～の）源，根源（of）；出所，情報源	Solar power is considered to be a clean (source) of energy.	太陽光熱はクリーンなエネルギー(源)であると見なされている。
+76	36	community	（共同）社会，～界；地域社会；地域住民	The international (community) is working towards world peace.	国際(社会)は世界平和に向けて動いている。
+77	38	technology	科学技術；応用技術	Digital (technology) has significantly changed people’s ways of living.	デジタル(技術)は人々の生活様式を大いに変えた。
+78	38	culture	文化；教養；耕作；養殖；培養	Chopsticks are an important part of Asian (culture).	箸はアジア(文化)の重要な一部である。
+79	38	appropriate	（～に）適切な（for / to）	It is important to wear (appropriate) clothes for a job interview.	就職の面接に(適切な)服を着ることが重要だ。
+80	38	likely	ありそうな（⇔ unlikely ありそうもない）	Some people believe that AI robots are (likely) to replace most workers.	AI ロボットが大半の労働者に取って代わり(そうだ)と思っている人がいる。
+81	38	possible	可能な；可能性のある	Nowadays, it is (possible) to buy almost anything on the Internet.	最近では，インターネットでほとんど何でも買うことが(可能で)ある。
+82	38	individual	個々の；個人の	A group is not just a collection of (individual) talents.	集団は単なる(個々の)才能の集まりではない。
+83	38	public	公の（⇔ private 私的な）；公衆の；公開の	Our main concern is to improve (public) facilities in the city.	私たちの主たる関心事は市内の(公共)施設を改良することである。
+84	38	common	共通の；普通の；一般の	The team worked towards the (common) goal of winning the match.	チームはその試合に勝つという(共通の)目標に向かって努力した。
+85	40	certain	確信して；確かな；ある；一定の	I am (certain) that she will get a promotion at work.	彼女は仕事で昇進すると私は(確信して)いる。
+86	40	similar	似ている，類似した；同様の	His car is (similar) to mine in design and performance.	彼の車はデザインと性能において私の車と(似ている)。
+87	40	recent	最近の	Research shows that reading habits have declined in (recent) years.	(近)年，読書の習慣が衰退してきていることを研究は示している。
+88	40	major	主要な；大きい（ほうの）；長調の	Economic growth is a (major) concern for the Japanese government.	経済成長は日本政府にとって(大きな)関心事である。
+89	40	patient	忍耐強い；勤勉な	You should be more (patient) with your children.	自分の子供に対してもっと(忍耐強く)あるべきだ。
+90	40	particular	特定の；特別の；（～について）やかましい（about）	She cannot eat a (particular) type of nut.	彼女はある(特定の)種類のナッツが食べられない。
+91	40	physical	身体の（⇔ mental ➡ 183）；物質的な；物理学の	It is a good habit to get (physical) exercise every day.	毎日(身体の)運動をするのはよい習慣だ。
+92	40	various	さまざまな；いくつかの	There are (various) ways to achieve your goals.	あなたの目標を達成する(さまざまな)方法がある。
+93	42	available	手に入る；利用できる；手が空いている	Tickets for the concert are (available) on the Internet.	そのコンサートのチケットはインターネットで(手に入る)。
+94	42	native	出生地の；原産の；生得の	English is a (native) language for around 400 million people.	英語はおよそ4億人の人たちの(母)語である。
+95	42	political	政治（上）の	The (political) situation of Britain changed after World War I.	イギリスの(政治)情勢は第一次世界大戦後に変わった。
+96	42	due	予定された；（支払）期日で；しかるべき	The train is (due) to arrive at Nagoya Station in ten minutes.	列車は10分後に名古屋駅に到着する(予定で)ある。
+97	42	blank	空白の；無表情な；がらんとした	Write your name in the (blank) space at the bottom of the paper.	用紙下部の(空)欄に名前を記入しなさい。
+98	42	ancient	古代の；昔からの	The Olympic Games originated in (ancient) times in Greece.	オリンピックは(古代)にギリシャで始まった。
+99	42	correct	正しい；適切な	You should always look for (correct) information before starting a report.	報告書を書く前にはいつも(正しい)情報を探すべきだ。
+100	42	despite	～にもかかわらず（≒ in spite of）	They went hiking (despite) the fact that a storm was coming.	嵐がやってきているという事実(にもかかわらず)，彼らはハイキングに出かけた。
+101	44	notice	に気づく	The doctor quickly (noticed) a change in the patient’s condition.	医師は患者の状態の変化にすぐに(気づいた)。
+102	44	refer	言及する，関連する；参照する	The article (refers) to Darwin’s theory of evolution.	その記事はダーウィンの進化論に(言及している)。
+103	44	approach	に近づく；に取り組む	The car slowed down as it (approached) the curve.	その車はカーブに(近づく)と速度を落とした。
+104	44	wonder	かなと思う；（に）驚く（at）	The teacher (wondered) why John didn’t attend today’s class.	教師はなぜジョンが今日の授業に出席していないの(かなと思った)。
+105	44	imagine	（を）想像する；（を）推測する	(Imagine) that you won the lottery.	宝くじが当たったと(想像し)なさい。
+106	44	recognize	を識別できる；を認める	She immediately (recognized) the building in the photo.	彼女はすぐに，その写真に写っている建物を(識別した)。
+107	44	solve	を解く，解明する；（困難など）を解決する	She can (solve) any math problem quickly.	彼女はどんな数学の問題もすぐに(解く)ことができる。
+108	46	occur	起こる；心に浮かぶ；現れる	Forest fires often (occur) in California.	カリフォルニア州では森林火災がよく(起こる)。
+109	46	argue	と主張する（≒ claim ➡ 110, maintain ➡ 206）；議論する	He (argues) that the country needs new energy policies.	彼はその国は新しいエネルギー政策を必要としていると(主張する)。
+110	46	claim	と主張する；を（自分のものとして）要求する	Some scientists (claim) that coffee lowers the risk of heart disease.	コーヒーは心疾患のリスクを減らすと(主張する)科学者がいる。
+111	46	express	を表す，述べる	The politician (expressed) his opinions on the leak of state secrets.	その政治家は国家機密の漏洩に関する自分の意見を(表明した)。
+112	46	draw	を引き出す；を引く；を描く；近づく	He (drew) a conclusion from a series of experiments.	彼は一連の実験から1つの結論を(出した)。
+113	46	waste	を浪費する；無駄にする	You should not (waste) too much time on chatting online.	オンラインでチャットをするのにあまりに長い時間を(浪費する)べきでない。
+114	46	advance	を進歩させる；を進める；進歩する；進む	All citizens should (advance) their knowledge of global ecology.	すべての市民は地球生態学の知識を(深める)べきだ。
+115	48	spread	を広める；広がる	He (spread) rumors about Mike on social media.	彼はソーシャルメディアでマイクについてのうわさを(広めた)。
+116	48	prepare	を準備する；を調理する；（～のために）準備をする（for）	He (prepared) a speech for his friend’s wedding reception.	彼は友人の結婚披露宴のためのスピーチを(準備した)。
+117	48	gain	を獲得する；（を）増す	She (gained) a lot of experience in the music business.	彼女は音楽業界で多くの経験を(得た)。
+118	48	achieve	を達成する；を成し遂げる	You can (achieve) your goals by making a good plan.	よい計画を立てることによって，自分の目標を(達成する)ことができる。
+119	48	establish	を確立する；を設立する	At a party, you can (establish) friendly relationships with others.	パーティーではほかの人々と友好的な関係を(確立する)ことができる。
+120	48	supply	を供給する	This power plant (supplies) electricity to the whole city.	この発電所は市全体に電気を(供給している)。
+121	48	suppose	と思う；と仮定する	I (suppose) that his writing shows his true love of nature.	私は彼の書くものは彼の自然に対する真の愛を表していると(思う)。
+122	50	perform	（を）行う；（を）演じる，（を）演奏する	The two researchers decided to work together to (perform) an experiment.	2人の研究者は実験を(行う)ために協力することにした。
+123	50	prefer	のほうを好む	Some people (prefer) e-books to printed books.	印刷された本より電子書籍の(ほうを好む)人がいる。
+124	50	determine	を決定する；を正確に知る	It takes time to (determine) whether something is true or not.	何かが真実かどうかを(決定する)には時間がかかる。
+125	50	treat	を扱う；を治療する	Young people should (treat) their elders with respect.	若者は敬意をもって年上の人を(処遇する)べきである。
+126	50	prove	を証明する；判明する，わかる	Scientists have (proven) that dinosaurs once existed.	科学者はかつて恐竜が存在したことを(証明した)。
+127	50	apply	を適用［応用］する；申し込む；（～に）適用される（to / in）	The computer company (applied) a new theory to its product designs.	そのコンピューター会社は自社の商品設計に新しい理論を(適用した)。
+128	50	mention	に言及する；と言う	The salesperson (mentioned) the features of his company’s products.	その販売員は自社製品の特徴に(言及した)。
+129	52	communicate	（～と）情報交換をする（with）；を伝達する	Social Networking Services allow users to (communicate) with other users.	ソーシャルネットワークサービス（SNS）は，利用者がほかの利用者と(情報交換する)のを可能にする。
+130	52	contain	を含む；を収容する；（感情など）を抑える	Junk food usually (contains) a lot of salt, sugar and fat.	ジャンクフードはたいていたくさんの塩分，糖分，脂肪を(含む)。
+131	52	contact	と連絡を取る；接触する	If you need any help, please (contact) me anytime.	助けが必要なら，いつでも私に(連絡して)ください。
+132	52	regard	を見なす；を見る；を評価する	Today, many people (regard) English language ability as necessary.	今日，多くの人々は英語の能力を必要なものだと(見なしている)。
+133	52	respect	を尊敬する；を尊重する	I (respect) the professor because of his unique viewpoints on literature.	文学に対する独自の観点ゆえに，私は教授を(尊敬する)。
+134	52	search	捜す；を捜索する；を詳しく調べる	The police (searched) for the missing person all night.	警察は一晩中行方不明者を(捜した)。
+135	52	connect	をつなぐ；を関連づける	Nowadays, many people are (connecting) their TVs to the Internet.	今日では，多くの人がテレビをインターネットに(つないで)いる。
+136	54	decline	減少する；衰退する；を断る	The crime rate in the U.S. has (declined) steadily.	アメリカにおける犯罪率は着実に(減少してきている)。
+137	54	prevent	を妨げる；を防ぐ	Strict laws may (prevent) people from committing violent crimes.	厳しい法律は人々が凶悪犯罪を犯すのを(妨げる)かもしれない。
+138	54	suffer	苦しむ；患う；（苦痛など）を経験する	Many countries around the world (suffer) from natural disasters.	世界中の多くの国々が自然災害に(苦しんでいる)。
+139	54	survive	を切り抜けて生き残る；より長生きする；生き延びる	The man (survived) the traffic accident.	その男性はその交通事故で(生き残った)。
+140	54	publish	を出版する；を公表する	She (published) a novel about a professional gamer.	彼女はプロのゲーマーを描いた小説を(出版した)。
+141	54	opportunity	機会（≒ chance）	Most Japanese do not have an (opportunity) to use English every day.	たいていの日本人は毎日英語を使う(機会)がない。
+142	54	task	（課せられた）仕事，作業；課題；タスク	She completed the (task) of making a sales presentation.	彼女は販売企画の説明を行うという(仕事)をやり遂げた。
+143	54	industry	産業；勤勉（≒ diligence）	The Japanese auto (industry) is making big changes in car manufacturing.	日本の自動車(産業)は自動車製造における大きな変化を起こしつつある。
+144	56	medium	（情報伝達の）媒体；手段	People nowadays use social (media) to share information and ideas.	今日，人々は情報や考えを共有するためにソーシャル(メディア)を使う。
+145	56	economy	経済（状態）；経済圏；節約	I wonder if higher wages are good for the Japanese (economy).	より高い賃金は日本(経済)にとってよいことだろうか。
+146	56	policy	政策，方針；（個人の）主義	The government is changing its free-market (policy).	政府は自由市場(政策)を変更しつつある。
+147	56	account	説明；勘定；口座	The patient’s family was given a detailed (account) of the operation.	患者の家族は手術についての詳しい(説明)を受けた。
+148	56	trade	貿易；商売，取引	There was an increase in wine (trade) between the two countries.	両国間のワイン(貿易)が拡大した。
+149	56	model	模範；モデル；模型；型	The famous reporter’s work is an ideal (model) of journalism.	その有名な記者の仕事はジャーナリズムの理想的な(模範)である。
+150	56	figure	数字；姿；人物；図表	There is room for improvement in the sales (figures) of our cars.	当社の車の販売(数)には改善の余地がある。
+151	56	cell	細胞；独房；電池	They discovered a virus that destroys cancer (cells).	彼らは癌(細胞)を破壊するウイルスを発見した。
+152	58	image	印象，イメージ；画像；像	We have a positive (image) of Olympic athletes.	私たちはオリンピック選手に対して肯定的な(印象)を抱いている。
+153	58	emotion	感情，情動；感動	Men and women seem to handle (emotions) quite differently.	男性と女性はまったく異なったやり方で(感情)に対処するように思える。
+154	58	stress	ストレス；圧力；強調	A tight work schedule may cause (stress).	ぎっしり詰まった仕事の予定が(ストレス)を引き起こすこともある。
+155	58	decade	10年間	The country has had fast growth over the last few (decades).	その国は過去数(十年間)にわたって急成長を遂げてきた。
+156	58	range	範囲；射程距離；（同類の）組	The company made a plan to expand the (range) of its products.	その会社は製品の(範囲)を拡大する計画を立てた。
+157	58	character	性格，個性；特徴；登場人物；文字	Many foreigners think Japanese people have a modest (character).	多くの外国人が日本人は謙虚な(性格)を備えていると思っている。
+158	58	advantage	利点；優勢；有利	One great (advantage) of online communities is relationship building among people.	オンラインコミュニティーの大きな(利点)の1つは人々の間に関係を築くことである。
+159	58	phrase	句；成句；言葉遣い	A (phrase) like “it’s similar to” is useful for explaining words.	「それは〜に似ている」のような(句)は語の説明をするのに役立つ。
+160	60	damage	損害，損傷；〔～s〕損害賠償金	The hurricane caused great (damage) to the city.	ハリケーンはその市に大きな(損害)を与えた。
+161	60	impact	影響；（激しい）衝突；衝撃（力）	A wasteful use of resources has a negative (impact) on the environment.	資源の無駄遣いは環境に悪(影響)を及ぼす。
+162	60	method	方法；体系；秩序	Some (methods) of dieting face a lot of criticism.	いくつかのダイエット(法)は多くの批判に直面している。
+163	60	resource	〔通例～s〕資源；〔通例～s〕資金；才覚	Technology will make the efficient use of natural (resources) possible.	科学技術は天然(資源)の効率的な利用を可能にするだろう。
+164	60	region	地域；領域；部位	Auroras are visible in the polar (regions).	オーロラは極(地)で見られる。
+165	60	medicine	薬；医学	The doctors tried out a new kind of (medicine) on the girl to save her life.	医師たちはその少女の命を救うために彼女に新しい種類の(薬)を試した。
+166	60	detail	〔～s〕詳細（な情報），細部	You should not post too many personal (details) about yourself on your blog.	ブログにあまりにも多くの自分自身についての(詳細な)個人(情報)を載せるべきではない。
+167	60	feature	特徴；〔通例～s〕顔つき；特集記事［番組］	The most unique (feature) of the new building is its curved shape.	その新しい建物の最も珍しい(特徴)は曲がった形状である。
+168	62	function	機能；関数	Voice recognition is one of the most useful (functions) of smartphones.	音声認識はスマートフォンの最も便利な(機能)の1つである。
+169	62	access	利用，入手；接近（の機会・方法・権利）	People can easily have (access) to the Internet these days.	最近では人々は簡単にインターネットを(利用)することができる。
+170	62	item	品目，項目；（同種の中の）～個；（短い）記事	The secret behind the popularity of the shop is its wide choice of (items).	その店の人気の秘密は幅広い(品)ぞろえである。
+171	62	income	収入；所得	The average annual household (income) has declined over the past decade.	平均的な世帯年(収)は過去10年で減少した。
+172	62	attitude	態度；考え方，心構え	Her positive (attitude) toward the job led to her success.	彼女の仕事に対する積極的な(態度)は彼女の成功につながった。
+173	62	site	用地，場所；跡地；（ウェブ）サイト	The mayor visited the (site) of the upcoming new airport.	市長はまもなく開港する新空港の(用地)を視察した。
+174	62	aspect	（物事の）側面；観点；様相	Some (aspects) of language learning become more difficult with age.	言語学習のいくつかの(側面)は年齢とともにより難しくなる。
+175	62	structure	構造；体系；構造物	The social (structure) of the country has changed over the years.	その国の社会(構造)は長年にわたって変化してきた。
+176	62	habit	習慣，癖	He has the (habit) of checking e-mail messages at meal times.	彼は食事時にEメールのメッセージをチェックする(習慣)がある。
+177	64	link	関連，つながり；（2地点を結ぶ）交通手段；リンク	There is a strong (link) between unusual weather and global warming.	異常気象と地球温暖化との間には強い(関連)がある。
+178	64	instance	（具体的な）例，実例；（特定の）場合	When we read, for (instance), we make quick eye movements.	(たとえば)本を読むとき，私たちは目を素早く動かす。
+179	64	positive	肯定的な；積極的な；確信して；（検査結果が）陽性の	The English word “cool” has a (positive) meaning.	英語の“cool”は(肯定的な)意味を持つ。
+180	64	negative	否定的な；消極的な；（検査結果が）陰性の	Loud noises may have a (negative) effect on studying.	大きな騒音は勉強に(悪)影響を与えるかもしれない。
+181	64	complex	複雑な；複合（体）の	There are many (complex) theories in physics.	物理学には多くの(複雑な)理論がある。
+182	64	current	現在の；現代の；通用している	The (current) trend in cars is toward automated driving.	自動車における(現在の)傾向は自動運転に向かっている。
+183	64	mental	精神の；知能の；頭の中で行う	Taking in less sugar may benefit your (mental) health.	糖分の摂取を減らすことはあなたの(精神)衛生のためになるかもしれない。
+184	64	specific	特定の；明確な，具体的な；（～に）特有の（to）	The teacher talked about a (specific) topic.	先生は(特定の)話題について話した。
+185	66	significant	重要な，重大な；意義深い	There are (significant) differences between having knowledge and using it.	知識があることとそれを使うこととの間には(重大な)違いがある。
+186	66	essential	（～に）必要不可欠な（to / for）；本質的な	Friends are (essential) for our lives.	友人は私たちの人生に(不可欠で)ある。
+187	66	official	公用の；公式の；役所の	Hebrew is the (official) language of Israel.	ヘブライ語はイスラエルの(公用)語である。
+188	66	financial	財政（上）の；財界の	The company received (financial) support from a bank.	その会社は銀行から(財政)支援を受けた。
+189	66	academic	学問の；大学の	(Academic) achievement is traditionally measured through examination.	(学業)成績は伝統的に試験によって評価される。
+190	66	aware	気づいて，知って	We are (aware) of the importance of learning a second language.	私たちは第二言語を学ぶことの重要性に(気づいて)いる。
+191	66	worth	（…する）に値する（doing）；の価値がある	Organic food is said to be healthy, so it is (worth) buying.	自然食品は健康によいと言われていて，だから買うに(値する)。
+192	66	potential	潜在的な；可能性を秘めた	It is important in business to look for (potential) customers.	(潜在的な)顧客を探すことがビジネスにおいて重要だ。
+193	68	active	積極的な；活動的な；効力のある	Men should play an (active) role in raising children.	男性は子育てにおいて(積極的な)役割を果たすべきである。
+194	68	digital	デジタル方式の；デジタル［数字］表示の	We are now experiencing rapid growth in (digital) technology.	私たちは今(デジタル)技術の急成長を経験している。
+195	68	mobile	可動［移動］式の；流動性のある	Gaming on (mobile) devices is becoming more popular than ever before.	(移動式)機器でゲームをすることはこれまで以上に人気が高まってきている。
+196	68	novel	斬新な，目新しい	He developed a (novel) theory concerning the human mind.	彼は人間の精神に関する(斬新な)理論を展開した。
+197	68	plastic	柔軟な；プラスチックの，ビニールの	The human brain is very (plastic), so even adults can learn and adapt.	人間の脳はとても(柔軟な)ので，大人でさえ学習して順応することができる。
+198	68	chemical	化学の，化学的な	Soda water is created by a (chemical) reaction.	炭酸水は(化学)反応によって作られる。
+199	68	necessary	必要な（≒ essential ➡ 186）	It is (necessary) to review English words regularly to remember them.	英単語を覚えるためには定期的に復習することが(必要で)ある。
+200	68	eventually	結局（は）	She (eventually) earned a Ph.D. in mathematics from Yale University.	彼女は(結局)エール大学から数学の博士号を取得した。
+201	70	identify	を特定する；を（～と）同一視する（with）	The police officer (identified) the man as a criminal.	警官はその男性を犯人と(特定した)。
+202	70	represent	を表す；を代表する；に相当する	His music (represents) a new form of rock music.	彼の音楽はロックミュージックの新しい形式を(表している)。
+203	70	indicate	を指し示す；を述べる	The cave paintings (indicate) that early humans had the idea of time.	その洞窟絵画は原始人が時間の概念を持っていたことを(示している)。
+204	70	manage	をなんとか成し遂げる；を管理する	The student (managed) to finish his report before the deadline.	その学生は締め切り前に(なんとか)レポートを仕上げることが(できた)。
+205	70	attend	に出席する；（を）世話する；（～に）対処［対応］する（to）	I would like to (attend) the party because I might meet someone famous.	有名人に会えるかもしれないので，私はそのパーティーに(出席し)たい。
+206	70	maintain	を維持する；と主張する；を養う	Today, Kyoto still (maintains) a lot of its ancient culture.	今日，京都はなお昔の文化を多く(維持している)。
+207	70	survey	を調査する；をじろじろ見る；を概観する	One study (surveyed) 100 cancer patients who tried the new drug.	ある研究は新薬を試した100人の癌患者を(調査した)。
+208	72	replace	に取って代わる；を取り替える	Machines have (replaced) human workers in many factories.	多くの工場で機械が人間の労働者に(取って代わった)。
+209	72	sort	を（～に）分類する（into）；を（～から）えり分ける（from）	People are required to (sort) household waste into different types.	人々は家庭ごみを種別に(分類する)ことが求められる。
+210	72	conduct	（調査・実験など）を実施する；を導く	The doctor (conducted) a quick test to measure my blood-sugar level.	医師は私の血糖値を測るために簡単な検査を(行った)。
+211	72	associate	を結び付けて考える；（～と）交際する（with）	Most people (associate) a lack of sleep with common health problems.	たいていの人は睡眠不足をよくある健康問題と(結び付けて考える)。
+212	72	attempt	を試みる，企てる	The little girl (attempted) to convince her parents to buy her a toy.	その小さな女の子は自分におもちゃを買ってくれるように両親を説得しようと(試みた)。
+213	72	promote	を促進する；〔通例受身形で〕昇進する	Lively discussions may help (promote) better understanding among people.	活発な議論は人々の間のさらなる理解を(促進する)助けとなるかもしれない。
+214	72	earn	を稼ぐ；を得る；をもたらす	She (earns) enough money to pay for her costs of living.	彼女は生活費をまかなうのに十分なお金を(稼ぐ)。
+215	74	unite	を団結させる；（を）結合する；団結する	He (united) the whole country through his powerful and thoughtful speeches.	彼はその力強く思慮深い演説で全国民を(団結させた)。
+216	74	feed	に食べ物［乳］を与える；に（～を）供給［補給］する（with）；餌を食べる	The mother (feeds) her baby every time he cries.	その母親は，赤ん坊が泣くたびにその子に(お乳を与える)。
+217	74	seek	を追い求める；（助けなど）を要請する	More and more people are (seeking) better ways to maintain a work-life balance.	ますます多くの人が仕事と生活のバランスを保つよりよい方法を(追い求めて)いる。
+218	74	observe	に気づく；を観察する；を遵守する	I (observed) that the plant leaves began to turn brown.	私は植物の葉が茶色に変化し始めたことに(気づいた)。
+219	74	reveal	を明らかにする；を見せる	Some websites may (reveal) their users’ personal information by mistake.	一部のウェブサイトは誤って利用者の個人情報を(もらす)ことがある。
+220	74	estimate	と推定する；を見積もる；を評価する	We (estimated) our arrival to be 20 minutes late.	私たちは到着が20分遅れると(推定した)。
+221	74	reflect	を反映する；（を）反射する；（を）熟考する	Freud believed that dreams (reflected) our deepest desires.	フロイトは夢は心の奥底にある願望を(反映する)と信じていた。
+222	74	attract	を引きつける	The teacher (attracted) her students’ attention by clapping her hands.	その教師は手をたたいて生徒たちの気を(引きつけた)。
+223	76	decrease	減少する（⇔ increase ➡ 2）；を減らす	My salary has gradually (decreased) over the last few years.	私の給料はここ数年でだんだん(減少してきている)。
+224	76	ignore	を無視する	The sailors (ignored) the warning about the dangerous currents in the sea.	船員たちは危険な潮流の警告を(無視した)。
+225	76	match	（と）合う；に匹敵する；一致する	Modern building designs often (match) the natural surroundings.	現代の建物のデザインは周りの自然環境に(合っている)ことが多い。
+226	76	define	を定義する；を明確にする	The dictionary (defines) happiness as the basic feeling of joy or satisfaction.	その辞書は幸福を喜びまたは満足の基本的な感情と(定義している)。
+227	76	adapt	適応する；を（～に）適合させる（to）	She can (adapt) to various situations thanks to her positive attitude.	彼女はその前向きな態度のおかげで，さまざまな状況に(適応する)ことができる。
+228	76	contribute	貢献する，一因となる；（を）寄付する；（を）寄稿する	Carbon dioxide (contributes) to global climate change.	二酸化炭素は地球の気候変動の(一因となる)。
+229	76	exchange	（を）交換する；両替する	Nowadays, we can (exchange) information easily over the Internet.	今日，私たちはインターネットを通じて簡単に情報を(交換する)ことができる。
+230	76	display	を示す；を発揮する；を展示［陳列］する	She sometimes (displayed) strong emotions while talking about her past.	彼女は自分の過去について話していたとき，ときどき強い感情を(示した)。
+231	78	respond	反応する；答える	Babies quickly (respond) to any sound similar to their mother’s heartbeat.	赤ん坊は母親の心臓の鼓動に似たどんな音にもすぐに(反応する)。
+232	78	hide	を隠す（≒ conceal ➡ 1116）；隠れる	He (hides) his true feelings behind his smiles.	彼はほほえみの裏に自分の本当の感情を(隠す)。
+233	78	doubt	ではないと思う；を疑う	I (doubt) that she will come on time.	私は彼女は時間どおりに来(ないと思う)。
+234	78	remove	を取り除く；を解雇する	Some plants can (remove) salt from seawater to produce freshwater.	植物の中には海水から塩分を(取り除き)真水を作ることができるものもある。
+235	78	wind	（ねじなど）を巻く；（道などが）曲がりくねる；巻きつく	I learned from my father how to (wind) this mechanical watch.	私はこの機械式腕時計のねじを(巻く)方法を父から学んだ。
+236	78	assume	を当然のことと思う，と仮定する；（権力など）を手に入れる；（責任など）を引き受ける	We tend to (assume) that Japanese trains always run on schedule.	私たちは日本の列車がいつも定刻どおりに運行することを(当然と思う)傾向がある。
+237	78	relax	くつろぐ；緩む；をくつろがせる；を緩める	Please (relax) and make yourself at home.	どうぞ(くつろいで)楽になさってください。
+238	80	satisfy	を満足させる；（条件など）を満たす	The hotel’s high level of service always (satisfies) its guests.	そのホテルの高い水準のサービスはいつも客たちを(満足させる)。
+239	80	desire	を強く望む	People who love shopping often (desire) to buy the latest goods.	買い物が大好きな人々はたいてい最新の商品を買いたいと(強く望む)。
+240	80	succeed	（～に）成功する（in）；（～を）継承する（to）	The scientist finally (succeeded) in developing the new robot.	その科学者はついに新しいロボットを開発するのに(成功した)。
+241	80	concept	概念；考え；（商品・販売の）コンセプト	Einstein’s theory of relativity has changed our understanding of the (concept) of time.	アインシュタインの相対性理論は時間の(概念)に関する理解を変えた。
+242	80	fashion	流行，ファッション；方法，流儀	People often follow the latest (fashion) in order to look more attractive.	人々はもっと魅力的に見えるように最新の(流行)を追うことが多い。
+243	80	device	装置，機器；方策；デバイス	This electronic (device) can handle many tasks such as storing data.	この電子(機器)はデータの保存など多くのタスクを処理することができる。
+244	80	charge	料金；世話；管理；告発	An extra (charge) was added when I called for the taxi in advance.	私が前もってタクシーを呼んだとき特別(料金)が追加された。
+245	82	contrast	（～との）対照（with / to）	In (contrast) to the other leader, he spoke directly to the people.	もう1人の指導者とは(対照)的に，彼は国民に直接話しかけた。
+246	82	colleague	（職場の）同僚	I discussed the matter with some of my (colleagues) at work.	私はその問題について職場の(同僚)の何人かと話し合った。
+247	82	pain	苦痛，痛み；苦悩；〔～s〕骨折り	I have terrible (pain) in my upper right arm.	私は右上腕にひどい(痛み)がある。
+248	82	bill	請求書；【英】勘定書（≒ 【米】check）；法案	My wife has a part-time job to help pay some (bills).	私の妻は(請求書)の一部を支払う助けとなるようにパートの仕事をしている。
+249	82	content	内容，中身；コンテンツ	You may remember the (content) of your dreams as soon as you wake up.	目覚めた直後に夢の(内容)を思い出すことがある。
+250	82	section	部門；部分；地区；欄	I have just recently started in the accounting (section).	私はつい最近，経理(部)で働き始めたばかりです。
+251	82	audience	〔集合的に〕聴衆，観客；視聴者	The (audience) at the theater was deeply moved by the actors’ performance.	劇場の(観客)は俳優たちの演技に深く感動した。
+252	82	surface	表面；〔the ～〕外見	About two thirds of the earth’s (surface) is covered with water.	地球の(表面)のおよそ3分の2は水でおおわれている。
+253	84	crop	〔しばしば～s〕作物；収穫高	Too much rain can be bad for farmers and their (crops).	雨が多すぎるのは農家の人たちとその(作物)にとって悪いかもしれない。
+254	84	topic	話題，トピック；主題	One of the suitable (topics) for small talk is health.	雑談に適した(話題)の1つは健康である。
+255	84	technique	技術；技巧；手法	She developed a new (technique) for making smartphones easier to use.	彼女はスマートフォンの使い勝手をよくするための新(技術)を開発した。
+256	84	status	地位；状態	Women’s (status) in the Japanese workplace has improved slowly over the decades.	日本の職場における女性の(地位)はこの数十年間で緩やかに向上した。
+257	84	option	選択（の自由）；選択肢	She had the (option) of continuing her career after she got married.	彼女には結婚後に仕事を続けるという(選択)があった。
+258	84	reward	報酬；報い	Many people regard wealth as the (reward) for hard work.	多くの人が富を勤勉に対する(報酬)と見なす。
+259	84	race	人種；民族；競争	The mixing of (races) may be necessary for allowing Japanese society to function.	(人種)の混合は日本社会を機能させるために必要かもしれない。
+260	84	crime	罪，犯罪；違法行為	Many societies try their best to prevent children from being victims of (crime).	多くの社会は，子供が(犯罪)の犠牲者になるのを防ごうと最善を尽くしている。
+261	86	conflict	争い；論争；不一致	Historically speaking, (conflicts) over resources often led to war.	歴史的に見ると，資源をめぐる(争い)がしばしば戦争へと発展した。
+262	86	struggle	闘い；懸命の努力	Women’s (struggle) for equal rights is still an important issue today.	女性たちの平等の権利を求める(闘い)は今日でも重要な問題である。
+263	86	context	状況，背景；文脈	The use of proper manners is effective in various business (contexts).	適切な作法を用いることは，さまざまなビジネスの(状況)において効果的である。
+264	86	debate	討論，論争；討論会	In the meeting, there was a heated (debate) over the issue of gun control.	会議では，銃規制の問題に関する白熱した(討論)が行われた。
+265	86	fuel	燃料；勢いを増加させるもの	The burning of fossil (fuels) is partly responsible for global warming.	化石(燃料)を燃やすことは地球温暖化の一因である。
+266	86	pollution	汚染，公害	Tokyo somehow survived serious air (pollution) in the 1960s.	東京は1960年代の深刻な大気(汚染)をなんとか乗り越えた。
+267	86	trend	（～への）傾向（toward）；流行	The current (trend) is toward getting elderly people to give up driving.	最近の(傾向)は高齢者に車の運転をやめさせる方向にある。
+268	86	balance	均衡，バランス；（体の）平衡；残高	It is difficult to reach a (balance) between individual freedom and national security.	個人の自由と国家の安全との(均衡)に達するのは困難である。
+269	88	traffic	交通；通行；交通［輸送］量；（不正）取引	There is heavy (traffic) on the road to the airport.	空港に向かう道路は(交通)が激しい。
+270	88	strategy	戦略	The government created a long-term (strategy) for dealing with the economy.	政府は経済に対処するための長期的(戦略)を創り出した。
+271	88	basis	基礎；根拠；基準	The recent news story became the (basis) for the director’s new movie.	最近のニュース記事がその監督の新しい映画の(基礎)となった。
+272	88	consequence	〔通例～s〕結果；重大性	The man often gets worried about the (consequences) of his actions.	その男性は自分の行動の(結果)についてよく心配している。
+273	88	aim	目的，目標；狙い	The (aim) of the meeting is to make a budget for next year.	その会合の(目的)は翌年の予算を立てることである。
+274	88	ancestor	祖先（⇔ descendant 子孫）；原型	Common (ancestors) of humans and chimpanzees lived millions of years ago.	ヒトとチンパンジーの共通の(祖先)は何百万年も前に生きていた。
+275	88	gene	遺伝子	Living things receive their (genes) from their parents.	生物は親から(遺伝子)を受け継ぐ。
+276	88	track	跡；軌道；【米】（鉄道の）番線；走路	The website is now keeping (track) of its number of visitors.	そのウェブサイトは現在，訪問者数の(経過)を追っている。
+277	90	revolution	革命；回転；（天体の）公転（⇔ rotation 自転）	The digital (revolution) may well change people’s way of reading books.	デジタル(革命)はおそらく人々の読書法を変えるだろう。
+278	90	progress	進歩；前進	Medicine has made significant (progress) in treating serious diseases.	医学は重病の治療において重要な(進歩)を遂げてきている。
+279	90	cognitive	認知の	The (cognitive) function of the brain involves mental activities such as memory and thinking.	脳の(認知)機能は記憶や思考などの精神活動を含む。
+280	90	ideal	理想的な；観念的な	The beachside is an (ideal) place for a daily walk.	浜辺は毎日の散歩にとって(理想的な)場所である。
+281	90	efficient	効率的な；有能な	It is important to know the most (efficient) ways of studying.	最も(効率的な)学習法を知ることは重要である。
+282	90	universal	普遍的な；宇宙の；万能の	Stories about heroes and heroines have (universal) appeal among children.	ヒーローやヒロインが登場する物語は，子供たちの間で(普遍的な)魅力を備えている。
+283	90	vast	莫大な；広大な	He has a (vast) knowledge of the animal kingdom.	彼は動物界に関する(莫大な)知識を持っている。
+284	90	extra	追加の，余分の；別勘定の	The company asked the staff to work (extra) hours on Saturday.	その会社は社員に土曜日に(時間外)労働をすることを依頼した。
+285	92	entire	全体の，全部の（≒ whole）；完全な	He devoted his (entire) life to helping people in need.	彼は困っている人々を助けるために(全)人生をささげた。
+286	92	familiar	精通している；よく知られている	Taxi drivers are generally (familiar) with local roads.	タクシーの運転手はたいてい地元の道路に(精通している)。
+287	92	obvious	明らかな（≒ clear）	It was (obvious) that the woman was innocent of the crime.	その女性がその犯罪については無実であることは(明らかだ)った。
+288	92	moral	道徳（上）の，倫理的な；道徳的な	The man refused to join the fight for (moral) reasons.	その男性は(道徳上の)理由からその争いに加わるのを断った。
+289	92	ordinary	一般の，普通の；並の	New technologies might change the lives of (ordinary) people into something quite different.	新しい技術は(一般の)人々の生活をまったく違ったものに変えるかもしれない。
+290	92	equal	（～に）等しい（to）；匹敵する；平等な	$1 is almost (equal) to 100 yen.	1ドルはほぼ100円に(等しい)。
+291	92	previous	以前の，前の	His new computer software is far better than any (previous) version.	彼の新しいコンピューターソフトは(以前の)どのバージョンよりもはるかにすぐれている。
+292	92	false	間違った；虚偽の；偽の	Government officials are not allowed to issue (false) information.	国家公務員は(誤った)情報を発表することは許されない。
+293	94	rare	まれな，珍しい；希少な	The medicine may sometimes make people sleepy in (rare) cases.	その薬は(まれな)事例では人を眠たくさせることがあるかもしれない。
+294	94	legal	法律の；合法の（⇔ illegal 違法の）	Most (legal) systems are based on a belief in human rights.	たいていの(法律)制度は人権に対する信念に基づく。
+295	94	independent	（～から）独立した（of / from）	Children should be (independent) of their parents after a certain age.	子供はある年齢以降は親から(独立して)いるべきである。
+296	94	extreme	極端な；極度の，過激な	(Extreme) inequality prevents many people from fulfilling their potential.	(極端な)不平等は多くの人々がその潜在能力を発揮するのを妨げる。
+297	94	actual	実際の，現実の	Students can learn scientific theories through (actual) experiences.	学生は(実際の)経験を通して科学的理論を学ぶことができる。
+298	94	willing	いとわない，かまわないと思う	My friend was (willing) to help me move into a new apartment.	私の友人は私が新しいアパートに引っ越すのを手伝うことを(いとわなか)った。
+299	94	urban	都市の；都会的な（⇔ rural ➡ 387）	Nearly half of the world’s population lives in (urban) areas.	世界の人口の半分近くは(都市)圏に住んでいる。
+300	94	whereas	～するのに（対し），～する一方	He prefers British English, (whereas) she prefers American English.	彼がイギリス英語を好む(のに対し)，彼女はアメリカ英語を好む。
+301	96	predict	を予言［予測］する	The professor (predicted) that the economy would recover.	教授は経済が回復するであろうと(予測した)。
+302	96	examine	を調べる；を診察する；を尋問する	The doctor (examined) the patient’s stomach with a medical device.	医師は医療機器を使って患者の胃を(調べた)。
+303	96	trust	を信頼する；を（信頼して）託す	I have decided to ignore any advice from others and (trust) my judgment.	私は他人からのどんな忠告も無視して自分の判断を(信頼する)ことに決めた。
+304	96	stick	を動けなくする；を突き刺す；（～に）くっつく（to / on）	We were (stuck) in a heavy traffic jam last night.	私たちは昨夜ひどい交通渋滞に(はまって動けなか)った。
+305	96	emerge	現れる；明らかになる；台頭する	His musical talent (emerged) early in his life.	彼の音楽的才能はその人生の初期に(現れた)。
+306	96	vary	さまざまである；変わる；を変える	Communication styles (vary) from culture to culture.	コミュニケーションの方法は文化により(さまざまである)。
+307	96	release	を放出する；を解放する；を発表する	When listening to music, chemicals are (released) into the brain.	音楽を聞いているとき，化学物質が脳内に(放出さ)れる。
+308	98	divide	を分ける；分かれる	The researchers (divided) their subjects into two groups.	研究者は被験者を2つのグループに(分けた)。
+309	98	enable	（人）が…できるようにする；を可能にする	Her excellent writing skills (enabled) her to get a good job.	彼女の卓越した文章能力は彼女がよい仕事を得るのを(可能にした)。
+310	98	judge	（を）判断する；に判決を下す	We should not (judge) people by their appearance.	私たちは人を外見で(判断する)べきではない。
+311	98	rely	頼る（≒ depend ➡ 36）	The country (relied) on military support from overseas.	その国は外国からの軍事支援に(頼っていた)。
+312	98	engage	を従事させる；を（～として）雇う（as）；（～に）従事する（in / with）	He is (engaged) in teaching the history of Rome at a college.	彼は大学でローマの歴史を教えることに(従事して)いる。
+313	98	shift	を変える，移す；変わる；移動する	The company (shifted) its manufacturing base to India.	その会社は製造拠点をインドに(移した)。
+314	98	adopt	を採用する；（態度など）をとる；を養子にする	The airline (adopted) a new cost-saving measure.	その航空会社は新しい経費削減策を(採用した)。
+315	98	acquire	を得る；を習得する	(Acquiring) knowledge is one thing, but applying it is another.	知識を(得ること)とそれを応用することは別物である。
+316	100	expand	（を）拡大する；（を）詳説する	To improve your reading speed, you need to (expand) your vocabulary.	読書のスピードを上げるには，語彙を(増やす)必要がある。
+317	100	refuse	を拒む；を断る；拒絶する	The journalist (refused) to answer the questions about the source of the information.	そのジャーナリストは情報の出所についての質問に答えるのを(拒んだ)。
+318	100	strike	の心を打つ；を襲う；を打つ；（に）ぶつかる	Visitors to Florence are (struck) by its wonderful architecture and artwork.	フィレンツェを訪れる者はそのすばらしい建築と美術作品に(心を打た)れる。
+319	100	repeat	（を）繰り返す；を復唱する	Humans tend to (repeat) their mistakes without much thought.	人間はあまり考えもせずに同じ間違いを(繰り返す)傾向がある。
+320	100	consume	を消費する；を食べる，飲む	Eco-friendly cars (consume) less fuel than traditional gas-based cars.	エコカーは従来のガソリン車に比べてより少ない燃料を(消費する)。
+321	100	confuse	を混同する；を当惑させる	People sometimes (confuse) influenza with the common cold.	人はときにインフルエンザを普通の風邪と(混同する)。
+322	100	select	を選ぶ，えり抜く	To (select) your seat, some airlines require an additional fee.	自分の座席を(選ぶ)のに，追加料金を要求する航空会社もある。
+323	102	evolve	（徐々に）発展する；進化する	Early Indo-European languages (evolved) into ones such as Greek.	初期のインド・ヨーロッパ語族はギリシャ語のような言語へと(発展した)。
+324	102	convince	を納得［確信］させる	The doctor (convinced) me that exercising would improve my health.	医師は運動することが私の健康状態を改善すると私に(確信させた)。
+325	102	recall	を思い出す；を呼び戻す	Much as I tried, I could not (recall) her physical appearance.	何度もやってはみたが，私は彼女の容姿を(思い出す)ことができなかった。
+326	102	destroy	を破壊する；（人）を破滅させる	If we (destroy) the rainforests, they may never recover.	もし熱帯雨林を(破壊する)なら，それは二度と回復しないかもしれない。
+327	102	preserve	を保存する；を保持する；を保護する	Some kinds of food can be (preserved) for years by canning.	ある種の食品は缶詰めにすることによって何年も(保存する)ことができる。
+328	102	organize	を準備する；を組織する	They (organized) the summer festival effectively.	彼らは効果的に夏祭りを(準備した)。
+329	102	warn	（人）に（～を）警告［注意］する（of / against）	She (warned) her little brother not to touch her PC.	彼女は自分のパソコンに触らないように弟に(注意した)。
+330	102	address	（問題など）に対処する；に演説する；（手紙など）を（～宛てに）出す（to）	Many politicians have tried to (address) the problem of street crime.	多くの政治家が路上犯罪の問題に(対処し)ようとしてきた。
+331	104	operate	を操作する；機能する；手術する	The technician received training in order to (operate) the new machinery.	その技術者は新しい機械を(操作する)ために訓練を受けた。
+332	104	participate	参加する	Robots with AI might one day be able to (participate) in childcare.	AI ロボットはいつの日か育児に(参加する)ことができるようになるかもしれない。
+333	104	surround	を取り巻く；にまつわる	Dubai imports sand even though it is (surrounded) by desert.	ドバイは砂漠に(囲ま)れているのに砂を輸入する。
+334	104	flow	流れる；（～から）生じる（from）	The Thames (flows) through London and the Seine through Paris.	テムズ川はロンドン市内を貫いて(流れ)，セーヌ川はパリ市内を流れる。
+335	104	bore	（人）を退屈させる，うんざりさせる	The film (bored) me, so I left the theater early.	その映画は私を(退屈させた)ので，私は早めに映画館を出た。
+336	104	complain	（と）不平［苦情］を言う；訴える	People often (complain) about the government’s reaction to natural disasters.	人々はよく自然災害に対する政府の反応について(不平を言う)。
+337	104	host	を主催する；のホスト役を務める	Mr. and Mrs. Smith (hosted) a garden party yesterday.	スミス夫妻は昨日園遊会を(主催した)。
+338	104	combine	を（～と）結び付ける（with）；（～と）結び付く（with）	The book (combines) facts with fictions.	その本は事実をフィクションと(結び付けている)。
+339	106	extend	を伸［延］ばす；伸びる；及ぶ	Stores often (extend) their business hours for the convenience of customers.	商店はよく客の利便性のために営業時間を(延ばす)。
+340	106	appreciate	を正当に評価する；を鑑賞する；を感謝する	He does not think that everyone (appreciates) his talent.	彼はだれもが彼の才能を(正当に評価している)とは思っていない。
+341	106	target	（到達・攻撃）目標；的	I have set myself a (target) of walking 10,000 steps a day.	私は1日に1万歩歩くという(目標)を自分に課した。
+342	106	element	要素，成分；元素；〔an ～ ofで〕少しの	Correct grammar is an important (element) in essay writing.	正しい文法は小論文作成の重要な(要素)である。
+343	106	principle	原則，原理；主義，信条	The (principle) of first-come-first-served is simple and fair.	先着順の(原則)は単純かつ公正である。
+344	106	phenomenon	現象	The sharp rise of Japanese anime’s popularity is a global (phenomenon).	日本アニメの人気急上昇は世界的な(現象)である。
+345	106	atmosphere	〔the ～〕大気；雰囲気	Gasses like carbon dioxide increase the temperature in the (atmosphere).	二酸化炭素のような気体は(大気)の温度を上昇させる。
+346	106	origin	起源；源	There are several theories about the (origins) of language.	言語の(起源)についてはいくつかの説がある。
+347	108	personality	個性，性格	According to a philosopher, one’s house reflects one’s (personality).	ある哲学者によると，人の家はその人の(個性)を反映するとのことである。
+348	108	capacity	（最大）容量，収容能力；（潜在）能力	You can improve your memory (capacity) by using a foreign language.	外国語を使うことで人は記憶(容量)を高めることができる。
+349	108	profit	利益；収益（率）；得	(Profits) from successful businesses can greatly improve the economy.	成功した企業からの(利益)は経済を大きく向上させ得る。
+350	108	circumstance	〔通例～s〕状況，事情；境遇	Under no (circumstances) should you give anyone your credit card’s PIN.	どんな(状況)下でも自分のクレジットカードの暗証番号をだれにも教えてはいけない。
+351	108	manner	〔～s〕作法；方法；物腰	Giving a smile is good (manners) when we meet someone.	人に会ったときにほほえむことはよい(作法)である。
+352	108	threat	脅威；（悪い）兆し；脅迫	Air pollution is a serious (threat) to children’s health.	大気汚染は子供の健康にとって深刻な(脅威)である。
+353	108	resident	居住者；滞在者	The (residents) of the apartment often complain about noise in the building.	そのアパートの(居住者たち)は建物内の騒音についてよく不満を言う。
+354	108	wealth	富；資源；富裕	Some say happiness lies in (wealth).	幸福は(富)にあると言う人もいる。
+355	110	institution	機関；協会；施設；制度	Many academic (institutions) issue their own journals monthly.	多くの学術(機関)が毎月独自の機関誌を刊行している。
+356	110	authority	〔通例 the ～ties〕（関係）当局；権威；権限	In some nations, the government (authorities) limit the freedom of speech.	国によっては，政府(当局)が言論の自由を制限する。
+357	110	vote	投票；投票結果；〔the ～〕選挙権	The politician received over 50 percent of all (votes) in the election.	その政治家はその選挙での(投票)総数の50パーセント以上を獲得した。
+358	110	sight	光景；〔the ～s〕名所；見（え）ること；視野；視力	You will be struck by the natural (sights) on the island.	あなたはその島の自然の(光景)に心を打たれるだろう。
+359	110	campaign	運動；軍事行動	The (campaign) to push recycling has started to spread throughout the country.	リサイクルを推進する(運動)は国中で広がり始めた。
+360	110	fund	〔しばしば～s〕基金，資金	The Internet was used to raise huge (funds) for the development of spacecraft.	宇宙船の開発のための巨額の(資金)を集めるためにインターネットが使われた。
+361	110	web	〔the W-〕ウェブ；（クモの）巣	I read many good comments about the restaurant on the (Web).	私は(ウェブ)上でそのレストランに関するたくさんのいいコメントを読んだ。
+362	112	symbol	象徴，シンボル；記号；標章	People believe that the four-leaf clover is a (symbol) of good luck.	人々は四つ葉のクローバーが幸運の(象徴)であると信じている。
+363	112	analysis	分析（結果）（⇔ synthesis ➡ 1868）	A detailed (analysis) of the DNA shows that the men are brothers.	DNAの詳細な(分析結果)はその男性たちが兄弟であることを示している。
+364	112	version	（本・製品などの）版；解釈	This is a cheap (version) of the famous brand.	これはその有名ブランドの廉価(版)である。
+365	112	perspective	観点，見方；大局観；遠近法	Immigrants bring fresh (perspectives) to any society.	移民はどの社会にも新鮮な(観点)をもたらす。
+366	112	crisis	危機	Governments must always be prepared for a national (crisis).	政府はいつも国家的(危機)に備えているべきだ。
+367	112	disaster	災害；惨事	Traditional Japanese architecture can stand firm against natural (disasters).	伝統的な日本建築は自然(災害)に対してしっかりと持ちこたえることができる。
+368	112	lecture	講義，講演；説教	Professor Foote gave a (lecture) on economic science.	フット教授は経済学に関する(講義)を行った。
+369	112	psychology	心理学；心理（状態）	She entered the university to study child (psychology).	彼女は児童(心理学)を研究するために大学に入った。
+370	114	gender	（社会的・文化的）性，性別	It is said that most languages carry delicate (gender) biases.	たいていの言語は微妙な(性)偏見を含むと言われている。
+371	114	custom	（社会的な）慣習；〔～s〕税関；〔～s〕関税	Japanese people have a (custom) of visiting a shrine on New Year’s Day.	日本人には元日に神社に参拝するという(慣習)がある。
+372	114	court	裁判所，法廷；裁判；宮廷；中庭	The man finally confessed his guilt in (court).	その男性はついに(法廷)で自分の犯罪行為を告白した。
+373	114	desert	砂漠；不毛の地	Some plants can store water and survive in the (desert).	植物の中には水を貯え，(砂漠)で生き残ることができるものもある。
+374	114	soil	土地，土壌；（悪事などの）温床	Many farmers are improving their (soil) using living organisms.	多くの農家の人たちは生物を使って(土壌)を改良している。
+375	114	agriculture	農業；農学，畜産	Japan has a little land suitable for (agriculture).	日本は(農業)に適した土地がわずかしかない。
+376	114	fossil	化石；時代遅れの人［物］	Some kinds of scientists are focused on researching the marine (fossils).	いくつかの分野の科学者は海洋(化石)の研究に集中している。
+377	114	document	（公）文書，書類；記録，資料	The original role of the library was to store important (documents).	図書館の本来の役割は重要な(文書)を保管することだった。
+378	116	vocabulary	語彙	People with a large (vocabulary) may experience more success in the workplace.	(語彙)の豊富な人は職場でより大きな成功を収めるかもしれない。
+379	116	intelligent	聡明な；知能を有する	Many people take pride in being called smart or (intelligent).	多くの人は賢いとか(聡明だ)と呼ばれることに誇りを抱く。
+380	116	conscious	意識して，気づいて（≒ aware）	They say that more women than men are (conscious) of their health.	自分の健康を(意識して)いる女性は男性より多いと言われている。
+381	116	capable	能力がある；有能な	Human brains are (capable) of processing information faster than computers.	人間の脳はコンピューターより速く情報を処理することが(できる)。
+382	116	accurate	正確な；精密な	(Accurate) weather forecasts are likely to produce huge economic benefits.	(正確な)天気予報は莫大な経済的利益を生む可能性がある。
+383	116	fundamental	基本的な；必須の	The ability to vote is considered a (fundamental) human right.	投票できることは(基本的)人権だと考えられる。
+384	116	artificial	人工の（⇔ natural 自然の）；不自然な	Many companies are making advances in (artificial) intelligence.	多くの企業が(人工)知能において進歩している。
+385	118	firm	確固たる；堅固な；安定した	He has a (firm) belief in the existence of aliens.	彼は地球外生物の存在に(確固たる)信念を持っている。
+386	118	overall	総合的な；全体的な	The (overall) cost of the project was more than we expected.	プロジェクトの(総)費用は私たちの予想以上であった。
+387	118	rural	田舎の（⇔ urban ➡ 299），田園の	Some seniors are enjoying their (rural) life.	(田舎の)生活を楽しんでいる高齢者がいる。
+388	118	military	軍の，軍事（用）の	One important (military) use of parachutes is for dropping cargo.	パラシュートの重要な(軍事的)使用法の1つは荷を投下することである。
+389	118	nuclear	核の，原子力の	Germany decided to gradually stop using (nuclear) energy.	ドイツは(原子)力の使用を徐々にやめることを決定した。
+390	118	biological	生物学（上）の	Generally speaking, every organism has a (biological) clock.	一般的に言えば，あらゆる生き物は(生物)時計を有している。
+391	118	constant	絶え間ない；一定の	The (constant) light in the city is useful for preventing crimes.	都市における(絶え間ない)明かりは犯罪を防ぐのに役立つ。
+392	118	severe	（人・規律・事態・天気などが）厳しい；猛烈な	Many cities are facing the (severe) conditions of air pollution.	多くの都市が大気汚染という(厳しい)状況に直面している。
+393	120	visual	視覚の；目に見える	We process (visual) information in the back of our brains.	私たちは脳の後部で(視覚)情報を処理する。
+394	120	enormous	莫大な，巨大な	Human activity has an (enormous) effect on the natural environment.	人間の活動は自然環境に(莫大な)影響を及ぼす。
+395	120	convenient	便利な，都合のいい	Online shopping is (convenient) for buying things these days.	今日，オンラインショッピングは物を買うのに(便利で)ある。
+396	120	domestic	家庭の；国内の；（動物が）飼いならされた	The couple received counseling to deal with their (domestic) troubles.	家庭内の)もめ事を解決するためにカウンセリングを受けた。
+397	120	mass	大規模な，大量の；大衆（向け）の	The recent economic depression has created (mass) unemployment.	最近の経済不況は(大量)失業を生んだ。
+398	120	typical	典型的な；（～に）特有の（of）	(Typical) Hollywood movies feature big name actors.	(典型的な)ハリウッド映画は大物俳優を主役にする。
+399	120	overseas	海外へ［に，で］（≒ abroad）	Japanese people can easily travel (overseas) if the yen is strong.	円高であれば，日本人は容易に(海外へ)旅行することができる。
+400	120	nevertheless	それにもかかわらず（≒ nonetheless ➡ 1000）	A watch is tiny but (nevertheless) useful.	腕時計は小さいが，(それにもかかわらず)役に立つ。
+401	122	demonstrate	を論証［証明］する；デモをする	The book (demonstrates) that education shapes the society.	その本は教育が社会を形作るということを(論証している)。
+402	122	behave	振る舞う；作動する	She knows how to (behave) in a polite manner at a restaurant.	彼女はレストランでどのように礼儀正しく(振る舞う)べきかを知っている。
+403	122	educate	を教育する；に教える；（能力など）を養う	Zoos offer an opportunity to (educate) children about wild animals.	動物園は野生動物に関して子供たちを(教育する)機会を与える。
+404	122	purchase	を購入する	You can (purchase) airline tickets online.	オンラインで航空券を(購入する)ことができる。
+405	122	recommend	を勧める	The doctor (recommended) that she eat more meat and eggs.	医師は彼女が肉と卵をもっと食べるように(勧めた)。
+406	122	admit	（を）（しぶしぶ）認める；に（～への）入場［入学など］を認める（to / into）	I (admitted) that I lost my father’s favorite watch.	私は父のお気に入りの時計をなくしたことを(認めた)。
+407	122	generate	を生み出す；（電気など）を発生させる	The manager sold the office building to (generate) income for the company.	その経営者は会社の利益を(生み出す)ために社屋を売却した。
+408	124	explore	（を）調査［探究］する；（を）探検［探査］する	The scientist (explored) the subject of clean energy in his research.	その科学者は彼の研究においてクリーンエネルギーのテーマを(探究した)。
+409	124	amaze	をびっくりさせる	The soprano’s beautiful voice (amazed) the audience.	そのソプラノ歌手の美しい声は聴衆を(びっくりさせた)。
+410	124	tear	を引き裂く；裂ける	The baby (tore) part of the letter he was playing with.	その赤ん坊はいじくっていた手紙の一部を(引き裂いた)。
+411	124	settle	を解決する；（に）移り住む；を落ち着かせる	You should find a lawyer to (settle) the legal problem.	君は弁護士を見つけてその法律問題を(解決する)べきだ。
+412	124	afford	を持つ［する］余裕がある；を与える	I cannot (afford) to buy luxurious goods.	私はぜいたく品を買う(余裕)がない。
+413	124	conclude	と結論づける；を締めくくる；を締結する	We (concluded) that our new sales plan is better than our old one.	私たちは新しい販売計画は以前のものよりもよいと(結論づけた)。
+414	124	advertise	を宣伝する；（～を求める）広告を出す（for）	They (advertise) their new computer games online.	彼らは自社の新しいコンピューターゲームをオンライン上で(宣伝している)。
+415	124	encounter	に遭遇する；に（思いがけず）出会う	You may (encounter) unfamiliar things in a new environment.	人は新しい環境で未知の物事に(遭遇する)こともある。
+416	126	remind	に思い出させる	The song always (reminds) me of the good old days.	その歌はいつも私に古きよき時代を(思い出させる)。
+417	126	locate	〔受身形で〕位置する；の位置を探し当てる	The library is (located) on the main street.	図書館は大通りに(位置して)いる。
+418	126	aid	を援助する，助ける（≒ help）	Many people sent supplies to (aid) disaster victims.	被災者を(援助する)ために多くの人が救援物資を送った。
+419	126	bite	（を）かむ，（に）かみつく；（を）刺す	A big dog (bit) my leg when I was a child.	私が子供のころ大きな犬が私の脚に(かみついた)。
+420	126	deliver	を配達する；（演説・講義）をする；子を産む	He (delivers) packages every day regardless of the weather.	天気にかかわらず，彼は毎日小包を(配達する)。
+421	126	perceive	に気づく；を知覚する；を理解する	He (perceived) a slight change in her attitude.	彼は彼女の態度の微妙な変化に(気づいた)。
+422	126	distinguish	を区別する	We sometimes fail to (distinguish) the copies from the originals.	私たちはときどき写しを原本と(区別し)そこなう。
+423	126	imply	を暗に意味する；を必然的に伴う	The boy’s body language (implied) that he did not want to go to school today.	その少年のボディーランゲージは今日学校に行きたくないことを(暗に意味していた)。
+424	128	handle	を処理する，扱う；を論じる；を商う	The lawyer has (handled) his difficult court cases properly.	その弁護士は難しい訴訟を適切に(処理してきた)。
+425	128	praise	を（～のことで）賞賛する（for）；賛美する	His mother would often (praise) him for his good school performance.	彼の母は学校の成績がいいことでよく彼を(賞賛し)たものだ。
+426	128	appeal	訴える；抗議する；（上級審に）上訴する	Japanese farmers have (appealed) to the government for protection from free trade.	日本の農家の人たちは自由貿易からの保護を求めて政府に(訴えた)。
+427	128	insist	（を）強く主張する；要求する	He (insisted) on walking to school by himself.	彼はひとりで学校に歩いて行くと(主張した)。
+428	128	compete	競う；〔通例否定文で〕（～に）匹敵する（with）	Low-cost airlines in Japan will (compete) with their rivals in Europe.	日本の格安航空会社は，ヨーロッパの競合他社と(競争する)ことになる。
+429	128	rank	を位置づける，評価する；（ある地位に）位置する	A magazine (ranked )the hotel as the city’s best.	ある雑誌はそのホテルを市の最高のものと(位置づけた)。
+430	128	deny	を否定する；を拒む	The politician (denied) having made such a statement.	その政治家はそのような発言をしたことを(否定した)。
+431	130	reject	を拒否する	She (rejected) the job offer due to its low pay.	彼女は低い賃金のためにその仕事の申し出を(拒否した)。
+432	130	intend	を意図する	She (intends) to go to bed early tonight.	彼女は今晩早く寝る(つもりである)。
+433	130	expose	をさらす；を暴露する；を露出する	(Exposing) your body to sunlight increases the risk of skin cancer.	日光に身体を(さらすこと)は皮膚癌になる危険を増大させる。
+434	130	favor	に賛成する；を好む；をひいきする	More than half of the residents (favor) the plan to rebuild their apartment.	住民の半数以上が彼らのアパートを改築する計画に(賛成している)。
+435	130	inspire	（人）を奮起させる；を喚起する	Doing volunteer activities can (inspire) people to help others.	ボランティア活動をすることは，他人を助けるように人を(奮起させ)得る。
+436	130	propose	を提案する；をもくろむ；結婚を申し込む	He (proposed) that the company introduce energy-saving equipment to the office.	彼は会社が省エネ設備を事務所に導入することを(提案した)。
+437	130	spell	（語）をつづる；という語になる	(Spelling) a search term wrongly may give you unwanted results.	検索語を間違って(つづること)は求められていない結果を生むことになるかもしれない。
+438	132	breathe	呼吸する；を吸う	(Breathe) deeply to relax.	深(呼吸して)リラックスしなさい。
+439	132	repair	を修理する（≒ fix）；を修復する	I’ll have someone (repair) my computer as soon as possible.	できるだけ早くだれかにコンピューターを(修理して)もらうよ。
+440	132	consist	（～から）成る（of）；（～に）ある（in）	British society (consists) of a variety of cultures.	イギリス社会は多様な文化から(成る)。
+441	132	comment	意見，コメント；批判	Negative (comments) on an online review site may hurt businesses’ reputations.	インターネットのレビューサイト上の否定的な(意見)は，企業の評判を損なう恐れがある。
+442	132	instruction	〔通例～s〕指示；〔～s〕（製品の）使用書	You don’t always have to follow your boss’s (instructions).	常に上司の(指示)に従う必要はない。
+443	132	religion	宗教；信条；信仰（心）	More and more people say they do not believe in (religion).	(宗教)を信じないと言う人が増えている。
+444	132	neighborhood	地域；近所	Both my parents grew up in a poor (neighborhood).	私の両親は共に貧しい(地域)で育った。
+445	132	laboratory	実験室，研究室	The temperature is kept constant inside the biology (laboratory).	生物学(実験室)の中では温度が一定に保たれている。
+446	134	presence	存在；出席；面前	The (presence) of friends makes your life more pleasant.	友人の(存在)は人生をより楽しくする。
+447	134	confidence	自信；信頼；秘密	The teacher’s praise for her schoolwork strengthened her (confidence).	彼女の学業に対する教師の賞賛が彼女の(自信)を強めた。
+448	134	harm	害，損害	The dry weather has caused serious (harm) to the crops.	乾燥した天気は作物に深刻な(害)を引き起こした。
+449	134	instrument	器具；楽器（≒ musical instrument）	The doctor created a number of useful medical (instruments).	その医師は数多くの有用な医療(器具)を開発した。
+450	134	category	部類，区分；範疇	People in the over-70 age (category) pay less at the hospital.	70歳以上の年齢(区分)に入る人は，病院での支払いが少ない。
+451	134	capital	資本；首都；大文字（≒ capital letter）	Some companies in western countries have foreign (capital) in Asia.	西洋諸国のいくつかの会社はアジアに外(資)を持っている。
+452	134	outcome	結果（≒ result）；成果	Many people watched the news for the (outcome) of the trial.	多くの人がその裁判の(結果)のニュースを見た。
+453	136	notion	概念，観念；見解；意向	He considers the (notion) of peace as the absence of war.	彼は平和の(概念)を戦争のない状態としてとらえている。
+454	136	review	（書物などの）論評；再調査；【米】復習	I read his (review) of the newly published book.	私はその新刊書についての彼の(論評)を読んだ。
+455	136	trait	特性（≒ feature）	She bears physical (traits) common to the general Japanese population.	彼女は一般的日本人に共通する身体的(特徴)を備えている。
+456	136	diversity	多様性；相違点	Racial (diversity) is a major part of American society.	人種的(多様性)はアメリカ社会の主要な一部である。
+457	136	victim	犠牲（者），被害者	They have been working to aid (victims) injured by war.	彼らは戦争で負傷した(犠牲者)を援助するために活動してきている。
+458	136	occasion	場合，時；行事；機会	I have met him on two separate (occasions).	私は別々の(時)に2度彼に会ったことがある。
+459	136	facility	施設，設備；機能；才能	The city has decided to increase the number of its day care (facilities).	市はデイケア(施設)の数を増やすことに決めた。
+460	136	stock	在庫品；蓄え；株	The store held a clearance sale to reduce their old (stock).	その店は古い(在庫品)を減らすために在庫一掃セールを行った。
+461	138	conference	会議；協議	I am leaving for Atlanta tomorrow to attend the international (conference).	私は国際(会議)に出席するため明日アトランタに向けて出発する。
+462	138	humanity	人類；人間性；人情；〔（the） ～ties〕人文科学	(Humanity) is now faced with many environmental problems.	(人類)は今や多くの環境問題に直面している。
+463	138	dialect	方言	The man learned a new regional (dialect) after moving into the countryside.	その男性は地方に引っ越した後，新しい地域(方言)を学んだ。
+464	138	proportion	割合；部分；釣り合い	A high (proportion) of the younger population reads no newspapers at all.	若い世代の高い(割合)が新聞をまったく読まない。
+465	138	tip	助言，秘訣；チップ；先端	I will give you a useful (tip): be honest to yourself.	君に役立つ(アドバイス)をあげるよ。自分に正直であれということだ。
+466	138	lawyer	弁護士	He consulted a (lawyer) to discuss filing a lawsuit.	彼は訴訟を起こすことを検討するために(弁護士)に相談した。
+467	138	stuff	（漠然と）物；素材；素質	She keeps her personal (stuff) in the cabinet in her office.	彼女は事務所の戸棚の中に私(物)を保管している。
+468	138	comfort	快適さ；慰め	He has been living in (comfort) and safety since his retirement.	彼は引退以来ずっと(快適)で安全に暮らしている。
+469	140	philosophy	哲学；原理；人生観	The student took the class of modern (philosophy) just for fun.	その学生は単に楽しみのために現代(哲学)の授業を取った。
+470	140	mammal	哺乳動物	Most (mammals) including human beings can maintain their body temperature naturally.	人間を含むたいていの(哺乳動物)は自然に体温を保つことができる。
+471	140	quantity	量（⇔ quality ➡ 69）；分量	Burning jet fuel releases vast (quantities) of carbon dioxide.	ジェット燃料の燃焼は大(量)の二酸化炭素を放出する。
+472	140	landscape	風景；領域；状況	The colorful flowers add much beauty to the rural (landscape).	色彩豊かな花々が田舎の(風景)に多くの美を添える。
+473	140	tribe	部族；仲間	For Native American (tribes), lacrosse games are major events.	アメリカ先住民の(部族)にとって，ラクロスの試合は大きな行事である。
+474	140	organ	器官，臓器；組織；（パイプ）オルガン	The brain is the most advanced (organ) in the known universe.	脳は既知の宇宙において最も進歩した(器官)である。
+475	140	trial	試み，（品質・性能などの）試験；裁判；試用期間	Singapore has started the world’s first public (trial) of the robo-taxi service.	シンガポールはロボットタクシー運行業務の世界初の公開(試験)を始めた。
+476	140	norm	規範；標準	You are expected to adapt to changes in social (norms).	社会(規範)の変化に順応することが求められている。
+477	142	code	規範；暗号；法典	The local restaurant has a formal dress (code).	その地元のレストランは正式な服装(規定)がある。
+478	142	substance	物質；実体；趣旨	Drinking water must be clean and free from harmful (substances).	飲料水は清潔で，有害(物質)なしでなければならない。
+479	142	multiple	多様な；種々雑多な	The student searched (multiple) information sources for his project.	その学生は自分の研究課題のために(多様な)情報源を検索した。
+480	142	numerous	非常に数の多い	Kyoto is an old capital city with (numerous) temples and shrines.	京都は(非常に多くの)寺や神社がある古都である。
+481	142	narrow	狭い；細い；限られた	The temperature varies only within a (narrow) range in a cave.	洞窟の中では気温は(狭い)範囲内でしか変動しない。
+482	142	widespread	広範囲にわたる；広く普及した	My mother had trouble washing out a (widespread) stain on my T-shirt.	母は私のTシャツについた(広範囲の)しみを洗い落とすのに苦労した。
+483	142	sufficient	（～に；…するのに）十分な（for；to do）	My new house doesn’t have the (sufficient) space to place all my furniture.	私の新しい家にはすべての家具を置くための(十分な)スペースがない。
+484	142	proper	適切な；正式の；〔名詞の後ろで〕主要な；（～に）固有の（to）	We should take (proper) measures to prevent accidents on highways.	私たちは幹線道路での事故を防ぐために(適切な)対策をとるべきである。
+485	144	linguistic	言語の，言語学の	Translators apply their general and (linguistic) knowledge.	翻訳者は自らの一般知識と(言語の)知識を用いる。
+486	144	annual	年1回の，例年の；1年間の	My (annual) medical checkup is coming up soon.	(年に1度の)健康診断がもうすぐやってくる。
+487	144	contemporary	現代の；同時代の；同年輩の	If you prefer (contemporary) art, you should visit Tate Modern.	(現代)美術が好みなら，テートモダン美術館を訪れるべきだ。
+488	144	contrary	（～と）反対の（to）	(Contrary) to his expectations, the exam was very hard.	彼の期待に(反して)，その試験はとても難しかった。
+489	144	strict	（規則などが）厳しい；厳格な	Australia has taken (strict) measures against illegal imports.	オーストラリアは不正輸入に対して(厳しい)対策をとってきた。
+490	144	civil	市民の；民間の；民事の（⇔ criminal 刑事の）	The U.S. Supreme Court often makes decisions concerning (civil) rights.	合衆国最高裁判所はしばしば(公民)権にかかわる判断を下す。
+491	144	odd	奇妙な（≒ strange）；奇数の	The teacher told his students some (odd) facts about world history.	その教師は生徒たちに世界史に関するいくつかの(奇妙な)事実を伝えた。
+492	144	unknown	不明の；（～に）知られていない（to），無名の	The cause of the accident is still (unknown).	その事故の原因はいまだに(不明で)ある。
+493	146	superior	よりすぐれた（⇔ inferior ➡ 1092）	It is not easy to determine which kinds of art are (superior) to others.	どの種類の芸術がほかのもの(よりすぐれて)いるかを決めるのは，容易ではない。
+494	146	sensitive	敏感な；神経質な；微妙な	My teeth are extremely (sensitive) to cold things.	私の歯は冷たい物に極めて(敏感で)ある。
+495	146	violent	（人・気質などが）激しい；暴力的な	It is said that American football is a (violent) sport.	アメフトは(激しい)スポーツであると言われている。
+496	146	virtual	仮想の；事実上の	(Virtual) reality goggles make you unaware of your actual surroundings.	(仮想)現実ゴーグルをかけると，実際の周囲の状況に気づかなくなる。
+497	146	regardless	（～に）かまわない，無頓着な（of）	The opportunity to work in all careers should be equal (regardless) of gender.	あらゆる職業において働く機会は性別に(かかわらず)均等であるべきである。
+498	146	immediate	即座の；当面の；すぐそばの；直接の	He gave us an (immediate) answer on the matter.	彼は私たちにその問題に関して(即)答した。
+499	146	crucial	重要な	It is (crucial) that you are very careful when checking documents.	書類を確認する際は非常に注意することが(重要で)ある。
+500	146	somewhat	いくぶん，多少	I’ll be (somewhat) late for your birthday party on Friday.	私は金曜日のあなたの誕生パーティーに(少し)遅れます。`;
+
+    // データのパース
+    const wordsData = rawData.trim().split('\n').map(line => {
+      const parts = line.split('\t').map(p => p.trim());
+      if (parts.length < 4) return null;
+      return {
+        id: parseInt(parts[0], 10),
+        word: parts[2],
+        meaning: parts[3],
+        example: parts[4] || '',
+        exampleTranslation: parts[5] || ''
+      };
+    }).filter(w => w !== null && !isNaN(w.id));
+
+    // 状態管理変数
+    let gameState = 'title'; // 'title', 'playing', 'result'
+    let score = 0;
+    let combo = 0;
+    let life = 3;
+    let currentWord = null;
+    let choices = [];
+    let timeLeft = 100;
+    let feedback = null; // 'correct', 'incorrect', 'timeup'
+    let selectedChoiceId = null;
+    let mistakes = [];
+    let questionCount = 0;
+    let correctCount = 0;
+    let timerInterval = null;
+
+    // SVG生成ロジック
+    const getBallSvg = (type) => {
+      // 6種類のボールでローテーションするように変更
+      const ballIndex = type % 6;
+
+      switch(ballIndex) {
+        case 0: // 野球 (Baseball)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-red-500 drop-shadow-sm">
+              <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+              <path d="M 15,20 Q 40,50 15,80" stroke="currentColor" stroke-width="2.5" fill="none" stroke-dasharray="3 3" />
+              <path d="M 85,20 Q 60,50 85,80" stroke="currentColor" stroke-width="2.5" fill="none" stroke-dasharray="3 3" />
+            </svg>`;
+        case 1: // サッカー (Soccer)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-slate-800 drop-shadow-sm">
+              <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+              <polygon points="50,25 65,35 60,55 40,55 35,35" fill="currentColor" />
+              <polygon points="20,10 30,20 20,30 5,20" fill="currentColor" />
+              <polygon points="80,10 95,20 80,30 70,20" fill="currentColor" />
+              <polygon points="20,90 30,80 20,70 5,80" fill="currentColor" />
+              <polygon points="80,90 95,80 80,70 70,80" fill="currentColor" />
+              <path d="M 50,25 L 50,0 M 65,35 L 85,30 M 60,55 L 75,75 M 40,55 L 25,75 M 35,35 L 15,30" stroke="currentColor" stroke-width="2" />
+            </svg>`;
+        case 2: // バスケットボール (Basketball)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-slate-900 drop-shadow-sm">
+              <circle cx="50" cy="50" r="48" fill="#f97316" stroke="#c2410c" stroke-width="2" />
+              <path d="M 50,2 L 50,98 M 2,50 L 98,50" stroke="currentColor" stroke-width="2" fill="none" />
+              <path d="M 25,10 Q 55,50 25,90" stroke="currentColor" stroke-width="2" fill="none" />
+              <path d="M 75,10 Q 45,50 75,90" stroke="currentColor" stroke-width="2" fill="none" />
+            </svg>`;
+        case 3: // テニスボール (Tennis)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-white drop-shadow-sm">
+              <circle cx="50" cy="50" r="48" fill="#a3e635" stroke="#84cc16" stroke-width="2" />
+              <path d="M 20,10 Q 70,50 20,90" stroke="currentColor" stroke-width="3" fill="none" />
+              <path d="M 80,10 Q 30,50 80,90" stroke="currentColor" stroke-width="3" fill="none" />
+            </svg>`;
+        case 4: // ゴルフボール (Golf)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-slate-300 drop-shadow-sm">
+              <circle cx="50" cy="50" r="48" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+              <g fill="currentColor">
+                <circle cx="20" cy="30" r="3.5" /><circle cx="35" cy="20" r="3.5" /><circle cx="50" cy="15" r="3.5" /><circle cx="65" cy="20" r="3.5" /><circle cx="80" cy="30" r="3.5" />
+                <circle cx="15" cy="50" r="3.5" /><circle cx="30" cy="40" r="3.5" /><circle cx="45" cy="35" r="3.5" /><circle cx="60" cy="35" r="3.5" /><circle cx="75" cy="40" r="3.5" /><circle cx="85" cy="50" r="3.5" />
+                <circle cx="30" cy="60" r="3.5" /><circle cx="45" cy="55" r="3.5" /><circle cx="60" cy="55" r="3.5" /><circle cx="75" cy="60" r="3.5" />
+                <circle cx="40" cy="75" r="3.5" /><circle cx="55" cy="75" r="3.5" /><circle cx="50" cy="85" r="3.5" />
+              </g>
+            </svg>`;
+        case 5: // ラグビーボール (Rugby)
+          return `
+            <svg viewBox="0 0 100 100" class="w-full h-full absolute inset-0 text-white drop-shadow-sm">
+              <g transform="rotate(45 50 50)">
+                <!-- 楕円形の本体 -->
+                <ellipse cx="50" cy="50" rx="35" ry="48" fill="#a16207" stroke="#713f12" stroke-width="2" />
+                <!-- 縦のライン -->
+                <path d="M 50,15 L 50,85" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.5" />
+                <!-- 縫い目 -->
+                <path d="M 50,30 L 50,70" stroke="currentColor" stroke-width="3" />
+                <path d="M 45,35 L 55,35 M 45,45 L 55,45 M 45,55 L 55,55 M 45,65 L 55,65" stroke="currentColor" stroke-width="3" />
+              </g>
+            </svg>`;
+        default:
+          return '';
+      }
+    };
+
+    // ランク計算
+    function getRank() {
+      if (score >= 3000) return { rank: 'S', msg: '神レベル！君は英語マスターだ！', color: 'text-yellow-400' };
+      if (score >= 1500) return { rank: 'A', msg: '素晴らしい！かなりの実力者！', color: 'text-blue-400' };
+      if (score >= 500) return { rank: 'B', msg: 'いい調子！さらに高みを目指そう！', color: 'text-green-400' };
+      return { rank: 'C', msg: 'まだまだこれから！復習して再挑戦しよう！', color: 'text-gray-400' };
+    }
+
+    // 画面揺れアニメーションのトリガー
+    function triggerShake() {
+      const container = document.getElementById('app-container');
+      container.classList.add('animate-shake');
+      setTimeout(() => {
+        container.classList.remove('animate-shake');
+      }, 500);
+    }
+
+    // ゲーム開始
+    function startGame() {
+      score = 0;
+      combo = 0;
+      life = 3;
+      mistakes = [];
+      correctCount = 0;
+      gameState = 'playing';
+      nextQuestion(true);
+    }
+
+    // 次の問題を設定
+    function nextQuestion(isFirst = false) {
+      questionCount = isFirst ? 0 : questionCount + 1;
+      const target = wordsData[Math.floor(Math.random() * wordsData.length)];
+      const wrongChoices = [];
+      
+      while (wrongChoices.length < 3) {
+        const wrongWord = wordsData[Math.floor(Math.random() * wordsData.length)];
+        if (wrongWord.id !== target.id && !wrongChoices.find(w => w.id === wrongWord.id)) {
+          wrongChoices.push(wrongWord);
+        }
+      }
+
+      choices = [target, ...wrongChoices].sort(() => Math.random() - 0.5);
+      currentWord = target;
+      timeLeft = 100;
+      feedback = null;
+      selectedChoiceId = null;
+      
+      render();
+      startTimer();
+    }
+
+    // タイマー管理
+    function startTimer() {
+      clearInterval(timerInterval);
+      
+      // 40問正解済み（41問目以降）なら2秒(2000ms)、それ以外は3秒(3000ms)
+      const limitMs = correctCount >= 40 ? 2000 : 3000;
+      const stepMs = limitMs / 100;
+
+      timerInterval = setInterval(() => {
+        if (gameState !== 'playing' || feedback !== null) {
+          clearInterval(timerInterval);
+          return;
+        }
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          clearInterval(timerInterval);
+          handleTimeUp();
+        } else {
+          updateTimerUI(); // 毎回の再描画を避けるためDOMを直接更新
+        }
+      }, stepMs); 
+    }
+
+    // タイマーとボールのスケールのみをDOM更新
+    function updateTimerUI() {
+      const bar = document.getElementById('timer-bar');
+      if (bar) {
+        bar.style.width = `${timeLeft}%`;
+        bar.className = `h-full transition-all duration-100 ease-linear ${timeLeft > 50 ? 'bg-green-400' : timeLeft > 20 ? 'bg-yellow-400' : 'bg-red-500'}`;
+      }
+      const ball = document.getElementById('ball-container');
+      if (ball && feedback === null) {
+        // 残り時間が減るほど拡大（最大2.3倍に抑えて画面に収める）
+        ball.style.transform = `scale(${1 + ((100 - timeLeft) / 100) * 1.3})`;
+      }
+    }
+
+    // 時間切れ処理
+    function handleTimeUp() {
+      if (feedback) return;
+      feedback = 'timeup';
+      combo = 0;
+      life -= 1;
+      
+      if (currentWord && !mistakes.find(m => m.id === currentWord.id)) {
+        mistakes.push(currentWord);
+      }
+
+      render();
+      triggerShake();
+
+      setTimeout(() => {
+        if (life <= 0) {
+          gameState = 'result';
+          render();
+        } else {
+          nextQuestion();
+        }
+      }, 2500);
+    }
+
+    // 回答選択時処理
+    function handleAnswer(choiceId) {
+      if (feedback !== null) return;
+      selectedChoiceId = choiceId;
+
+      const isCorrect = choiceId === currentWord.id;
+      
+      if (isCorrect) {
+        feedback = 'correct';
+        combo += 1;
+        correctCount += 1;
+        score += 100 + (combo * 10) + Math.floor(timeLeft / 2);
+        
+        render();
+        
+        setTimeout(() => {
+          if (correctCount >= 50) {
+            gameState = 'result';
+            render();
+          } else {
+            nextQuestion();
+          }
+        }, 1000);
+      } else {
+        feedback = 'incorrect';
+        combo = 0;
+        life -= 1;
+        
+        if (!mistakes.find(m => m.id === currentWord.id)) {
+          mistakes.push(currentWord);
+        }
+
+        render();
+        triggerShake();
+
+        setTimeout(() => {
+          if (life <= 0) {
+            gameState = 'result';
+            render();
+          } else {
+            nextQuestion();
+          }
+        }, 2500);
+      }
+    }
+
+    // 画面の再描画
+    function render() {
+      const app = document.getElementById('app-container');
+
+      if (gameState === 'title') {
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center p-8 bg-gradient-to-b from-blue-900 to-slate-900 h-full">
+            <div class="w-24 h-24 bg-blue-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/50">
+              <i data-lucide="book-open" class="text-white" style="width: 48px; height: 48px;"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold text-center mb-2 tracking-tight">英単語<br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">サバイバル</span></h1>
+            <p class="text-slate-400 text-center mb-10">全500単語から出題！<br/>50問正解してクリアを目指せ！</p>
+            
+            <button id="start-btn" class="group relative w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold text-xl py-4 rounded-xl shadow-lg hover:shadow-cyan-500/30 transition-all flex items-center justify-center gap-2 active:scale-95">
+              <i data-lucide="play" style="width: 24px; height: 24px; fill: currentColor;"></i>
+              ゲームスタート
+            </button>
+          </div>
+        `;
+        document.getElementById('start-btn').addEventListener('click', startGame);
+      } 
+      else if (gameState === 'playing' && currentWord) {
+        // ライフアイコンの生成
+        let heartsHtml = '';
+        for(let i=0; i<3; i++) {
+          if (i < life) {
+            heartsHtml += `<i data-lucide="heart" class="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)] scale-100 transition-all duration-300" style="width: 24px; height: 24px; fill: #ef4444;"></i>`;
+          } else {
+            heartsHtml += `<i data-lucide="heart" class="text-slate-600 scale-75 opacity-50 transition-all duration-300" style="width: 24px; height: 24px; fill: none;"></i>`;
+          }
+        }
+
+        // 選択肢ボタンの生成
+        const choicesHtml = choices.map(choice => {
+          let btnStateClass = "bg-slate-700 hover:bg-slate-600 text-white";
+          let iconHtml = '';
+          
+          if (feedback !== null) {
+            if (choice.id === currentWord.id) {
+              btnStateClass = "bg-green-500 text-white font-bold border-2 border-green-300 shadow-[0_0_15px_rgba(34,197,94,0.5)]";
+              iconHtml = `<i data-lucide="check-circle-2" style="width: 20px; height: 20px;" class="shrink-0 ml-1"></i>`;
+            } else if (choice.id === selectedChoiceId) {
+              btnStateClass = "bg-red-500 text-white opacity-80 border-2 border-red-400";
+              iconHtml = `<i data-lucide="x-circle" style="width: 20px; height: 20px;" class="shrink-0 ml-1"></i>`;
+            } else {
+              btnStateClass = "bg-slate-800 text-slate-500 opacity-50";
+            }
+          }
+
+          return `
+            <button data-id="${choice.id}" class="choice-btn w-full p-3 rounded-2xl text-left text-sm md:text-base font-bold transition-all ${btnStateClass} flex items-center justify-between active:scale-[0.98]" ${feedback !== null ? 'disabled' : ''}>
+              <span class="line-clamp-3">${choice.meaning.split('；')[0]}</span>
+              ${iconHtml}
+            </button>
+          `;
+        }).join('');
+
+        // フィードバック表示オーバーレイの生成
+        let feedbackOverlay = '';
+        if (feedback === 'incorrect' || feedback === 'timeup') {
+          feedbackOverlay = `
+            <div class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-900/90 backdrop-blur-sm p-6 animate-pop">
+              <div class="w-full bg-slate-800 rounded-3xl p-6 border-2 border-red-500/50 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 opacity-10">
+                  <i data-lucide="x-circle" style="width: 150px; height: 150px;"></i>
+                </div>
+                <h3 class="text-red-400 font-bold mb-1 flex items-center gap-2">
+                  <i data-lucide="${feedback === 'timeup' ? 'timer' : 'x-circle'}" style="width: 20px; height: 20px;"></i>
+                  ${feedback === 'timeup' ? 'TIME UP! 弾けちゃった！' : 'Oops! 正解は...'}
+                </h3>
+                <p class="text-4xl font-black text-white mt-4 mb-2 text-center">
+                  ${currentWord.word}
+                </p>
+                <p class="text-xl font-bold text-slate-300 mb-4 text-center">
+                  ${currentWord.meaning}
+                </p>
+              </div>
+            </div>
+          `;
+        } else if (feedback === 'correct') {
+          feedbackOverlay = `
+            <div class="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+              <div class="w-48 h-48 rounded-full border-8 border-green-400 flex items-center justify-center animate-pop bg-green-500/20 backdrop-blur-sm shadow-[0_0_50px_rgba(34,197,94,0.3)]">
+                <i data-lucide="check-circle-2" class="text-green-400" style="width: 100px; height: 100px;"></i>
+              </div>
+            </div>
+          `;
+        }
+
+        const ballTransform = (feedback === null) ? `scale(${1 + ((100 - timeLeft) / 100) * 1.3})` : 'scale(1)';
+        const ballOpacity = feedback === 'timeup' ? 0 : 1;
+        const ballTransition = feedback === null ? 'transform 0.05s linear' : 'none';
+
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col relative h-full">
+            <div class="bg-slate-900/50 p-4 flex justify-between items-center border-b border-slate-700/50">
+              <div class="flex items-center gap-2 text-yellow-400 font-bold text-lg w-1/3">
+                <i data-lucide="trophy" style="width: 20px; height: 20px;"></i> ${score}
+              </div>
+              <div class="text-slate-300 font-bold text-center w-1/3">
+                ${correctCount} / 50
+              </div>
+              <div class="flex items-center justify-end gap-1 w-1/3">
+                ${heartsHtml}
+              </div>
+            </div>
+
+            <div class="h-1.5 w-full bg-slate-700">
+              <div id="timer-bar" class="h-full transition-all duration-100 ease-linear ${timeLeft > 50 ? 'bg-green-400' : timeLeft > 20 ? 'bg-yellow-400' : 'bg-red-500'}" style="width: ${timeLeft}%"></div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-6 relative overflow-hidden">
+              ${combo >= 3 ? `
+                <div class="absolute top-2 right-4 flex items-center text-orange-400 font-black animate-pop italic z-20">
+                  <i data-lucide="zap" style="width: 20px; height: 20px; fill: currentColor;"></i>
+                  ${combo} COMBO!
+                </div>
+              ` : ''}
+
+              <div class="relative w-full h-full flex items-center justify-center pointer-events-none">
+                <div id="ball-container" class="rounded-full flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${feedback === 'timeup' ? 'animate-explode' : ''} ${(feedback === 'correct' || feedback === 'incorrect') ? 'animate-pop' : ''}" style="width: 140px; height: 140px; transform: ${ballTransform}; opacity: ${ballOpacity}; transition: ${ballTransition};">
+                  ${getBallSvg(questionCount)}
+                  <span class="text-2xl font-black text-slate-900 px-4 text-center z-10 break-all leading-tight" style="text-shadow: 0 0 6px white, 0 0 6px white;">
+                    ${currentWord.word}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 grid grid-cols-2 gap-3 pb-8 z-10">
+              ${choicesHtml}
+            </div>
+
+            ${feedbackOverlay}
+          </div>
+        `;
+
+        // イベントリスナーの登録
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            handleAnswer(parseInt(btn.dataset.id, 10));
+          });
+        });
+
+      } 
+      else if (gameState === 'result') {
+        const rankData = getRank();
+        const isClear = correctCount >= 50;
+        
+        let resultTitle = isClear 
+          ? '<h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 mb-2">CONGRATULATIONS!</h2><p class="text-white font-bold mb-4">50問正解達成！おめでとう！</p>' 
+          : '<p class="text-slate-400 font-bold mb-1">GAME OVER</p>';
+        
+        let mistakesHtml = '';
+        if (mistakes.length > 0) {
+          mistakesHtml = `
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2 text-slate-300">
+              <i data-lucide="book-open" class="text-blue-400" style="width: 20px; height: 20px;"></i>
+              間違えた単語を復習しよう
+            </h3>
+            <div class="space-y-4 pb-8">
+              ${mistakes.map(m => `
+                <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700">
+                  <div class="flex justify-between items-start mb-2">
+                    <span class="text-xl font-bold text-white">${m.word}</span>
+                    <span class="text-sm font-medium text-slate-400 text-right w-1/2">${m.meaning}</span>
+                  </div>
+                  ${m.example ? `
+                    <div class="mt-3 bg-slate-900/50 p-3 rounded-lg border-l-2 border-blue-500">
+                      <p class="text-xs text-blue-200 mb-1">${m.example}</p>
+                      <p class="text-xs text-slate-400">${m.exampleTranslation}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          mistakesHtml = `
+            <div class="h-full flex flex-col items-center justify-center text-slate-500">
+              <i data-lucide="trophy" class="mb-4 opacity-50" style="width: 48px; height: 48px;"></i>
+              <p>パーフェクト！間違えた単語はありません。</p>
+            </div>
+          `;
+        }
+
+        app.innerHTML = `
+          <div class="flex-1 flex flex-col h-full bg-slate-900">
+            <div class="p-8 text-center bg-slate-800 rounded-b-3xl shadow-xl z-10">
+              ${resultTitle}
+              <p class="text-slate-400 font-bold mb-1">FINAL SCORE</p>
+              <h2 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 mb-4 tracking-tighter">
+                ${score}
+              </h2>
+              <div class="text-2xl font-black mb-2 animate-pop ${rankData.color}">
+                RANK: ${rankData.rank}
+              </div>
+              <p class="text-sm text-slate-300">
+                ${rankData.msg}
+              </p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 scrollbar-hide">
+              ${mistakesHtml}
+            </div>
+
+            <div class="p-4 bg-slate-800 border-t border-slate-700">
+              <button id="retry-btn" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-blue-500 transition-colors flex items-center justify-center gap-2 active:scale-95">
+                <i data-lucide="rotate-ccw" style="width: 20px; height: 20px;"></i>
+                もう一度挑戦する
+              </button>
+            </div>
+          </div>
+        `;
+        
+        document.getElementById('retry-btn').addEventListener('click', startGame);
+      }
+
+      // 描画したHTMLタグ（<i data-lucide="...">）を実際のSVGアイコンに変換
+      lucide.createIcons();
+    }
+
+    // 初期描画
+    window.onload = () => {
+      render();
+    };
+  </script>
+</body>
+</html>
